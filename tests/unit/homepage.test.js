@@ -25,6 +25,12 @@ test( 'homepage: G.19 rates match the average-rate guide and the Interest Calcul
 	const g19 = ( key ) => src.match( new RegExp( "'" + key + "'\\s*=> '([^']+)'" ) )[1];
 	const guide = read( 'content/articles/average-credit-card-interest-rate-2026.html' );
 	assert.ok( guide.includes( `(${ g19( 'released' ) })` ) );
+	// The printed release date and the dated Fed link are the same release.
+	const day = new Date( g19( 'released' ) + ' UTC' ).toISOString().slice( 0, 10 ).replace( /-/g, '' );
+	assert.equal( g19( 'url' ), `https://www.federalreserve.gov/releases/g19/${ day }/` );
+	assert.equal( guide.split( g19( 'url' ) ).length - 1, 2 );
+	assert.ok( guide.includes( `release dated ${ g19( 'released' ) }` ) );
+	assert.equal( main.split( `href="${ g19( 'url' ) }"` ).length - 1, 2 );
 	assert.ok( guide.includes( `in ${ g19( 'quarter' ) } was <strong>${ g19( 'assessed' ) }% on accounts that were charged interest</strong> and <strong>${ g19( 'all' ) }% across all accounts</strong>` ) );
 	assert.ok( read( 'inc/data-calculators.php' ).includes( `${ g19( 'all' ) }% across all accounts and ${ g19( 'assessed' ) }% on accounts charged interest in ${ g19( 'quarter' ) }` ) );
 } );

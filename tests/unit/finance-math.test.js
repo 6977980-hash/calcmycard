@@ -225,6 +225,9 @@ test( 'FIX-036: new monthly charges, hand-checked', () => {
 	const never = F.amortize( { balance: 5000, apr: 22.99, payment: 175, charges: 100 } );
 	assert.equal( never.neverPaysOff, true );
 	assert.equal( never.capped, false );
+	// The payment has to beat interest on balance + charges, plus the charges.
+	assert.equal( F.amortize( { balance: 5000, apr: 24, payment: 202, charges: 100 } ).neverPaysOff, true );
+	assert.equal( F.amortize( { balance: 5000, apr: 24, payment: 202.01, charges: 100 } ).neverPaysOff, false );
 } );
 
 test( 'FIX-035: keeping the first minimum fixed matches the study CSV', () => {

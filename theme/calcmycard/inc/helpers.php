@@ -146,13 +146,16 @@ function cmc_calculator_count_word() {
  * the average-rate guide (content/articles/average-credit-card-interest-rate-2026.html)
  * and the Interest Calculator FAQ; tests/unit/homepage.test.js fails if they
  * drift apart, so update all three in the monthly rate update.
+ * 'released' and 'url' are the same release: the date it came out and its
+ * dated page (releases/g19/YYYYMMDD/), one whose table shows 'quarter'.
  */
 function cmc_g19_rates() {
 	return array(
 		'assessed' => '22.36', // Accounts charged interest.
 		'all'      => '21.19', // All accounts.
 		'quarter'  => 'Q3 2026',
-		'released' => 'October 7, 2026',
+		'released' => 'December 7, 2026',
+		'url'      => 'https://www.federalreserve.gov/releases/g19/20261207/',
 	);
 }
 
@@ -223,7 +226,7 @@ function cmc_home_faqs() {
 		),
 		array(
 			'q' => 'What is the average credit card APR in 2026?',
-			'a' => 'The Federal Reserve\'s G.19 release of ' . $g19['released'] . ' puts it at ' . $g19['assessed'] . '% on accounts that were charged interest and ' . $g19['all'] . '% across all accounts (' . $g19['quarter'] . '). Trackers that average advertised card offers usually show a lower figure, around 19% to 20%. See the ' . $guide( 'average-credit-card-interest-rate-2026', 'average credit card interest rate guide' ) . ' for the trend.',
+			'a' => 'The Federal Reserve\'s <a href="' . esc_url( $g19['url'] ) . '" target="_blank" rel="noopener">G.19 release of ' . $g19['released'] . '</a> puts it at ' . $g19['assessed'] . '% on accounts that were charged interest and ' . $g19['all'] . '% across all accounts (' . $g19['quarter'] . '). Trackers that average advertised card offers usually show a lower figure, around 19% to 20%. See the ' . $guide( 'average-credit-card-interest-rate-2026', 'average credit card interest rate guide' ) . ' for the trend.',
 		),
 		array(
 			'q' => 'Is it better to pay a credit card in full or make the minimum payment?',
@@ -415,6 +418,23 @@ function cmc_render_calc_method_note( $calc_id ) {
 		. ' <a href="' . esc_url( home_url( '/methodology/' ) ) . '">See our methodology</a>.</p>';
 }
 
+/**
+ * Second half of the disclaimer under every calculator. Only the tools that
+ * use the monthly model say so; the daily-interest tools and utilization
+ * (no interest math) must not contradict their method note above.
+ *
+ * @param string $calc_id Calculator id from cmc_calculators().
+ */
+function cmc_calc_disclaimer_detail( $calc_id ) {
+	if ( 'utilization' === $calc_id ) {
+		return 'Your card issuers and the credit bureaus may show different balances and limits, so your actual figures may differ &mdash; always confirm against your official statement.';
+	}
+	if ( in_array( $calc_id, array( 'interestcheck', 'biweekly', 'cashadvance', 'dpr' ), true ) ) {
+		return 'Your card issuer has its own compounding, fee and grace period rules, so your actual figures may differ &mdash; always confirm against your official statement.';
+	}
+	return 'Most results use a simplified monthly-interest model (APR &divide; 12); your card issuer may use a daily periodic rate and average daily balance, plus its own fees and grace period rules, so your actual figures may differ &mdash; always confirm against your official statement.';
+}
+
 /* ==========================================================================
    Sources (primary-source citations)
    ========================================================================== */
@@ -437,7 +457,7 @@ function cmc_sources() {
 			'title'     => 'Consumer Credit – G.19 (credit card interest rates, Q3 2026)',
 			'publisher' => 'Federal Reserve Board',
 			'url'       => 'https://www.federalreserve.gov/releases/g19/current/default.htm',
-			'checked'   => '2026-10-25',
+			'checked'   => '2026-12-24',
 		),
 		'fed-fomc'          => array(
 			'title'     => 'Federal Open Market Committee meeting calendars and statements (December 9, 2026 decision)',
