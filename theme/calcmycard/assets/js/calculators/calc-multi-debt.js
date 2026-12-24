@@ -33,8 +33,7 @@
 	// the row's index (e.g. name-4, balance-4), so rebuild exactly those rows, keeping
 	// their indexes, instead of the default list.
 	function rowsFromUrl( fallback, blank ) {
-		var params;
-		try { params = new URLSearchParams( window.location.search ); } catch ( e ) { params = null; }
+		var params = UI.urlParams;
 		var re = /^(?:name|balance|apr|minpay)-(\d+)$/;
 		var seen = {};
 		if ( params ) {

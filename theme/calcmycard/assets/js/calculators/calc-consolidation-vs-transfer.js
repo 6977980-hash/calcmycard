@@ -22,7 +22,7 @@
 		] ) +
 		'<h3 style="margin-top:24px;">Option B: Debt Consolidation Loan</h3>' +
 		UI.formGrid( [
-			UI.field( { id: 'loanApr', label: 'Fixed loan APR (%)', value: 12.99, min: 0, step: '0.01' } ),
+			UI.field( { id: 'loanApr', label: 'Annual loan interest rate (%)', value: 12.99, min: 0, step: '0.01', hint: 'The interest rate, not the APR: a loan\'s APR already includes the origination fee. If you only know the APR, enter it here and set the fee to 0' } ),
 			UI.field( { id: 'loanTerm', label: 'Loan term (months)', value: 36, min: 1, step: '1' } ),
 			UI.field( { id: 'originationFee', label: 'Origination fee (%)', value: 2, min: 0, step: '0.1' } ),
 			UI.field( { id: 'feeMode', label: 'Origination fee is', type: 'select', value: 'added', options: [
@@ -93,11 +93,11 @@
 		err.style.display = 'none';
 		UI.toggleResults( root, true );
 
-		// Option A: assume the user pays off the transferred balance across
-		// the promo period using a flat payment sized to just clear it,
-		// then continues at the same flat payment if anything remains.
+		// Option A: the fixed payment that clears the balance plus the fee
+		// exactly when the promo ends, promo interest included. Rounded UP to
+		// the cent so paying the displayed amount always clears it.
 		var fee = balance * ( feePercent / 100 );
-		var flatPayment = ( balance + fee ) / promoMonths;
+		var flatPayment = Math.ceil( loanPayment( balance + fee, promoApr, promoMonths ) * 100 - 1e-9 ) / 100;
 		var transferSim = simulateBlended( balance + fee, promoApr, promoMonths, goToApr, flatPayment );
 		var transferCost = transferSim.neverPaysOff ? null : ( transferSim.totalInterest + fee );
 
@@ -115,11 +115,21 @@
 
 		var answer = root.querySelector( '#answer' );
 
+		// What the go-to APR would do: the transfer at the loan's payment,
+		// when that is too small to clear it during the promo.
+		var lowerNote = '';
+		if ( Math.round( payment * 100 ) < Math.round( flatPayment * 100 ) ) {
+			var lower = simulateBlended( balance + fee, promoApr, promoMonths, goToApr, payment );
+			lowerNote = ' If you paid only the loan\'s ' + F.currency( payment ) + '/mo on the transfer card, ' + ( lower.neverPaysOff ?
+				( lower.capped ? 'it would take more than 50 years to pay off.' : 'that wouldn\'t cover the interest, so it would never be paid off.' ) :
+				'it would take ' + lower.months + ' months and cost ' + F.currency( lower.totalInterest + fee ) + ' in total' + ( lower.months > promoMonths ? ', because what\'s left after the promo is charged ' + F.percent( goToApr ) + ' APR.' : '.' ) );
+		}
+
 		if ( transferCost != null ) {
 			var winner = transferCost < loanCost ? 'Balance Transfer' : 'Consolidation Loan';
 			root.querySelector( '#stat-winner' ).textContent = winner;
 			var diff = Math.abs( transferCost - loanCost );
-			answer.innerHTML = '<span class="cmc-answer-label">Bottom line</span><p>Based on these numbers, the <strong>' + winner + '</strong> option costs about ' + F.currency( diff ) + ' less in total fees and interest. The monthly payments differ, though: <strong>' + F.currency( flatPayment ) + '/mo</strong> for ' + promoMonths + ' months on the balance transfer vs <strong>' + F.currency( payment ) + '/mo</strong> for ' + loanTerm + ' months on the loan. The transfer estimate assumes you can pay that flat amount to clear it within the promo window. If your budget can\'t support it, the fixed loan payment may be more realistic.</p>';
+			answer.innerHTML = '<span class="cmc-answer-label">Bottom line</span><p>Based on these numbers, the <strong>' + winner + '</strong> option costs about ' + F.currency( diff ) + ' less in total fees and interest. The monthly payments differ, though: <strong>' + F.currency( flatPayment ) + '/mo</strong> for ' + promoMonths + ' months on the balance transfer vs <strong>' + F.currency( payment ) + '/mo</strong> for ' + loanTerm + ' months on the loan. The transfer payment is what clears the balance, fee and any promo interest by the end of the promo.' + lowerNote + ' If your budget can\'t support the higher payment, the fixed loan payment may be more realistic.</p>';
 			C.drawBarChart( root.querySelector( '#chart-bar' ), [
 				{ label: 'Balance Transfer', value: transferCost, color: C.palette.accent },
 				{ label: 'Consolidation Loan', value: loanCost, color: C.palette.brand },

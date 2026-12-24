@@ -6,17 +6,17 @@
 <p>Two tools solve the same problem &mdash; a high-interest card balance &mdash; in different ways. A balance transfer moves the debt to a card with a temporary low rate; a consolidation loan replaces it with a fixed-rate, fixed-term installment loan.</p>
 
 <h2>How the Calculator Works</h2>
-<p>Enter the balance, the transfer offer (fee, promo APR, promo months, go-to APR), and the loan terms (APR, term in months, origination fee, and whether the lender adds that fee to the loan or takes it out of the loan money).</p>
+<p>Enter the balance, the transfer offer (fee, promo APR, promo months, go-to APR), and the loan terms (interest rate, term in months, origination fee, and whether the lender adds that fee to the loan or takes it out of the loan money).</p>
 <ul>
-<li><strong>Balance transfer:</strong> adds the fee to the balance and assumes a flat payment of (balance + fee) &divide; promo months, then simulates payoff with the monthly model.</li>
+<li><strong>Balance transfer:</strong> adds the fee to the balance and finds the fixed payment that clears it, promo interest included, by the last promo month. At a 0% promo APR that is simply (balance + fee) &divide; promo months. If the loan's payment is lower, the result also shows what the transfer would cost at that payment, with the go-to APR on whatever is left after the promo.</li>
 <li><strong>Consolidation loan:</strong> adds the origination fee to the amount borrowed (or, if the lender takes the fee out of the loan money, borrows enough that what's left still clears the balance), calculates a fixed installment payment, and totals interest and fees over the term.</li>
 </ul>
 <p>It reports the total cost of each, which option costs less in total, and the monthly payment each one needs, because the cheaper option often needs the bigger payment.</p>
 
 <h2>Formula</h2>
-<div class="cmc-formula">Transfer Cost = Transfer Fee + Interest (promo APR, then go-to APR, APR &divide; 12)<br>
-Transfer Payment = (Balance + Fee) &divide; Promo Months<br>
-Loan Payment = L &times; r &divide; [1 &minus; (1 + r)<sup>&minus;n</sup>], where L = balance + origination fee (or balance &divide; (1 &minus; fee %) if the fee is taken out of the loan money), r = APR &divide; 12, n = months<br>
+<div class="cmc-formula">Transfer Payment = B &times; p &divide; [1 &minus; (1 + p)<sup>&minus;m</sup>], where B = balance + transfer fee, p = promo APR &divide; 12, m = promo months (at 0%: B &divide; m), rounded up to the cent<br>
+Transfer Cost = Transfer Fee + Interest at the promo APR<br>
+Loan Payment = L &times; r &divide; [1 &minus; (1 + r)<sup>&minus;n</sup>], where L = balance + origination fee (or balance &divide; (1 &minus; fee %) if the fee is taken out of the loan money), r = loan interest rate &divide; 12, n = months<br>
 Loan Cost = Loan Payment &times; n &minus; Balance</div>
 <p class="cmc-formula-note">This is a simplified estimate, not an issuer-specific statement calculation. The loan formula is the standard installment-loan formula; your lender's actual payment may differ.</p>
 
@@ -26,13 +26,18 @@ Loan Cost = Loan Payment &times; n &minus; Balance</div>
 <thead><tr><th scope="col">Option</th><th scope="col">Terms</th><th scope="col">Monthly payment</th><th scope="col">Total cost (interest + fees)</th></tr></thead>
 <tbody>
 <tr><td>Balance transfer</td><td>3% fee, 0% for 18 months</td><td>$457.78</td><td>$240.00</td></tr>
-<tr><td>Consolidation loan</td><td>12.99% APR, 36 months, 2% origination fee</td><td>$274.90</td><td>$1,896.52</td></tr>
+<tr><td>Consolidation loan</td><td>12.99% interest rate, 36 months, 2% origination fee</td><td>$274.90</td><td>$1,896.52</td></tr>
 </tbody>
 </table></div>
 
 <p>If the lender takes the 2% fee out of the loan money instead, you'd borrow $8,163.27 to have $8,000 left, so the payment is $275.01 and the total cost $1,900.48.</p>
 
 <p>If you can afford about $458 a month, the transfer is far cheaper here. If you can only manage about $275, the loan's fixed payment may be more realistic &mdash; and at that payment the transfer would leave a balance at the go-to APR once the promo ends.</p>
+
+<p>A promo rate above 0% raises the payment. At a 10% promo APR, the same transfer needs $494.88 a month to clear in 18 months and costs about $908 in fee and interest.</p>
+
+<h2>Loan Interest Rate or APR?</h2>
+<p>Lenders quote both. The interest rate is the cost of borrowing alone; the APR adds fees such as the origination fee (<a href="https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-loan-interest-rate-and-the-apr-en-733/">CFPB</a>). Enter the interest rate here, because the calculator adds the origination fee itself. In the example, a 12.99% rate with a 2% fee is about a 14.38% APR. Entering 14.38% and the 2% fee together would count the fee twice. If you only have the APR, enter it and set the fee to 0.</p>
 
 <h2>Credit Score Effects Differ Too</h2>
 <p>A balance transfer keeps the debt as revolving credit, which still counts toward <a href="/calculators/credit-utilization-calculator/">utilization</a>. A consolidation loan turns it into installment debt, which scoring models treat differently and can lower reported card utilization. Both usually involve a hard inquiry when you apply.</p>

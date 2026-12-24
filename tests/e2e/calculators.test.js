@@ -58,12 +58,13 @@ test.after( async () => {
 	fs.rmSync( dir, { recursive: true, force: true } );
 } );
 
+// query: "a=1&b=2" opens an old-style "?" link, "#a=1&b=2" a current one.
 async function open( id, query ) {
 	const page = await context.newPage();
 	const errors = [];
 	page.on( 'pageerror', ( e ) => errors.push( e.message ) );
 	page.on( 'console', ( m ) => { if ( m.type() === 'error' ) { errors.push( m.text() ); } } );
-	await page.goto( harness[ id ] + ( query ? '?' + query : '' ) );
+	await page.goto( harness[ id ] + ( query ? ( query[0] === '#' ? '' : '?' ) + query : '' ) );
 	await page.waitForFunction( () => document.readyState === 'complete' );
 	page.errors = errors;
 	return page;
@@ -110,8 +111,9 @@ for ( const id of Object.keys( CALCS ) ) {
 		await page.click( '.cmc-share-bar button' );
 		await page.waitForFunction( () => window.__copied );
 		const link = await page.evaluate( () => window.__copied );
-		const query = link.split( '?' )[1];
-		assert.ok( query && query.includes( first + '=' ), 'link carries ' + first );
+		assert.ok( ! link.includes( '?' ), 'inputs stay out of the query' );
+		const query = '#' + link.split( '#' )[1];
+		assert.ok( query.includes( first + '=' ), 'link carries ' + first );
 		const again = await open( id, query );
 		assert.deepEqual( await statTexts( again ), before );
 		assert.deepEqual( again.errors, [] );
@@ -171,7 +173,7 @@ test( 'FIX-007: multi-card share link keeps 4+ cards and removed cards stay remo
 	// And the link it produces round-trips.
 	await page.click( '.cmc-share-bar button' );
 	await page.waitForFunction( () => window.__copied );
-	const again = await open( 'multidebt', ( await page.evaluate( () => window.__copied ) ).split( '?' )[1] );
+	const again = await open( 'multidebt', '#' + ( await page.evaluate( () => window.__copied ) ).split( '#' )[1] );
 	assert.equal( await again.locator( '.cmc-card-row' ).count(), 5 );
 	assert.deepEqual( await statTexts( again ), await statTexts( page ) );
 	await page.close();
@@ -483,7 +485,7 @@ test( 'FIX-040: snowball/avalanche with shrinking minimums', async () => {
 	// The mode survives a shared link.
 	await page.click( '.cmc-share-bar button' );
 	await page.waitForFunction( () => window.__copied );
-	const again = await open( 'multidebt', ( await page.evaluate( () => window.__copied ) ).split( '?' )[1] );
+	const again = await open( 'multidebt', '#' + ( await page.evaluate( () => window.__copied ) ).split( '#' )[1] );
 	assert.deepEqual( await statTexts( again ), await statTexts( page ) );
 	assert.deepEqual( page.errors, [] );
 	await page.close();
@@ -517,5 +519,95 @@ test( 'FIX-043: deferred interest needs a whole number of promo months', async (
 		assert.equal( await shown( page, '.cmc-calc-error' ), true, 'promoMonths=' + v );
 		assert.equal( await shown( page, '#results' ), false, 'promoMonths=' + v );
 	}
+	await page.close();
+} );
+
+// 24 Dec 2026 audit check (H1-H4).
+const money = ( t ) => Number( t.replace( /[^0-9.]/g, '' ) );
+
+test( 'H1: transfer payment clears the balance within the promo at any promo APR', async () => {
+	const page = await open( 'consolidationvstransfer' );
+	for ( const [ apr, payment ] of [ [ 0, 457.78 ], [ 5, 476.12 ], [ 10, 494.88 ], [ 20, 533.65 ], [ 30, 574.09 ] ] ) {
+		await set( page, 'promoApr', apr );
+		// Independent month-by-month check at the displayed payment.
+		let owed = 8240, paid = 0;
+		for ( let m = 0; m < 18; m++ ) {
+			owed *= 1 + apr / 1200;
+			const p = Math.min( payment, owed );
+			owed -= p;
+			paid += p;
+		}
+		assert.ok( owed < 0.005, apr + '%: ' + owed + ' left' );
+		assert.ok( ( await text( page, '#answer' ) ).includes( '$' + payment.toFixed( 2 ) + '/mo' ), apr + '%: ' + await text( page, '#answer' ) );
+		assert.ok( Math.abs( money( await text( page, '#stat-transfer-cost' ) ) - ( paid - 8000 ) ) < 0.011, apr + '% cost' );
+	}
+	await page.close();
+} );
+
+test( 'H1: a high promo APR over a long promo still pays off, and the go-to APR shows at a lower payment', async () => {
+	let page = await open( 'consolidationvstransfer', 'promoApr=30&promoMonths=60' );
+	assert.match( await text( page, '#stat-transfer-cost' ), /^\$/ );
+	assert.ok( ( await text( page, '#answer' ) ).includes( '$266.60/mo' ), await text( page, '#answer' ) );
+	await page.close();
+	page = await open( 'consolidationvstransfer' );
+	assert.match( await text( page, '#answer' ), /only the loan's \$274\.90\/mo on the transfer card.*24\.99% APR/ );
+	await page.close();
+} );
+
+test( 'H2: loan rate is labelled as an interest rate; APR with no fee gives the same payment', async () => {
+	const page = await open( 'consolidationvstransfer', 'loanApr=14.3801&originationFee=0' );
+	assert.equal( await text( page, 'label[for=loanApr]' ), 'Annual loan interest rate (%)' );
+	assert.ok( Math.abs( money( ( await text( page, '#stat-loan-payment' ) ).replace( '/mo', '' ) ) - 274.90 ) < 0.02 );
+	await set( page, 'loanApr', 0 );
+	await set( page, 'originationFee', 5 );
+	assert.equal( await text( page, '#stat-loan-cost' ), '$400.00' );
+	await page.close();
+} );
+
+test( 'H4: intro APR keeps the planned payment and a higher one apart', async () => {
+	const page = await open( 'introapr', 'balance=3000&promoMonths=12&plannedPayment=20&goToApr=24.99' );
+	assert.equal( await text( page, '#stat-postpromo-interest' ), 'Never paid off at $20.00/mo' );
+	assert.match( await text( page, '#answer' ), /\$57\.48 a month.*never go down.*higher payment instead: \$58\.48\/month/ );
+	await set( page, 'plannedPayment', 0 );
+	assert.equal( await text( page, '#stat-postpromo-interest' ), 'Never paid off at $0.00/mo' );
+	// $1 left at the deadline, and a 0% go-to APR.
+	await set( page, 'balance', 1201 );
+	await set( page, 'plannedPayment', 100 );
+	assert.equal( await text( page, '#stat-shortfall' ), '$1.00' );
+	assert.equal( await text( page, '#stat-postpromo-interest' ), '$0.02' );
+	assert.ok( ! ( await text( page, '#answer' ) ).includes( 'never go down' ) );
+	await set( page, 'goToApr', 0 );
+	assert.equal( await text( page, '#stat-postpromo-interest' ), '$0.00' );
+	await page.close();
+} );
+
+test( 'H4: deferred interest keeps the planned payment and a higher one apart', async () => {
+	const page = await open( 'deferred', 'balance=2000&promoMonths=12&apr=29.99&payment=20' );
+	assert.equal( await text( page, '#stat-total' ), 'Never paid off at $20.00/mo' );
+	assert.match( await text( page, '#answer' ), /never go down.*higher payment instead: \$59\.16\/month/ );
+	await set( page, 'payment', 150 );
+	assert.equal( await text( page, '#stat-total' ), '$386.84' );
+	assert.ok( ! ( await text( page, '#answer' ) ).includes( 'never go down' ) );
+	await page.close();
+} );
+
+test( 'H3: old "?" share links and new "#" links give the same results', async () => {
+	for ( const [ id, q ] of [
+		[ 'payoff', 'mode=time&balance=6400&apr=21.5&payment=210' ],
+		[ 'multidebt', 'name-0=A+card&balance-0=900&apr-0=18&minpay-0=30&name-5=B&balance-5=2500&apr-5=25&minpay-5=70&extra=50' ],
+		[ 'utilization', 'uname-3=X&ubal-3=700&ulimit-3=1000' ],
+	] ) {
+		const a = await open( id, q ), b = await open( id, '#' + q );
+		assert.deepEqual( await statTexts( b ), await statTexts( a ), id );
+		await a.close();
+		await b.close();
+	}
+} );
+
+test( 'H3: opening another "#" link in the same tab loads its values', async () => {
+	const page = await open( 'payoff', '#balance=1000' );
+	assert.equal( await page.inputValue( '#balance' ), '1000' );
+	await Promise.all( [ page.waitForEvent( 'load' ), page.evaluate( () => { location.hash = 'balance=2000'; } ) ] );
+	assert.equal( await page.inputValue( '#balance' ), '2000' );
 	await page.close();
 } );

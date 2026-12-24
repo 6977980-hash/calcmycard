@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CMC_CONTENT_SYNC', '2026-12-11.1' );
+define( 'CMC_CONTENT_SYNC', '2026-12-24.1' );
 
 function cmc_maybe_sync_content() {
 	if ( get_option( 'cmc_content_sync' ) === CMC_CONTENT_SYNC ) {
@@ -348,6 +348,10 @@ function cmc_content_sync_replacements() {
 			// Oct 25, 2026 (A25 Phase 5): XML-RPC check added.
 			'The suite has 156 test cases covering all 16 calculators,' => 'The suite has 157 test cases covering all 16 calculators,',
 			'October 25, 2026 &mdash; all 156 cases passed.' => 'October 25, 2026 &mdash; all 157 cases passed.',
+			// Dec 24, 2026: promo APR, low payment and share-link privacy tests added.
+			'The suite has 157 test cases covering all 16 calculators,' => 'The suite has 166 test cases covering all 16 calculators,',
+			'<strong>Last full test run:</strong> October 25, 2026 &mdash; all 157 cases passed. That run added' => '<strong>Last full test run:</strong> December 24, 2026 &mdash; all 166 cases passed. That run found and fixed these problems: the consolidation calculator showed a transfer payment too small to clear the balance in time when the promo APR was above 0%; the intro APR and deferred interest calculators mixed a planned payment that never pays off with a higher one; and a share link&rsquo;s values could reach our analytics as the previous page&rsquo;s address. The October 25, 2026 run added',
+			'The numbers you type are not sent to our server, stored, or shared.</p>' => 'The numbers you type are not sent to our server, stored, or shared. If you copy a share link, your inputs are in that link; our <a href="/privacy-policy/">Privacy Policy</a> explains how that works.</p>',
 		),
 		'editorial-policy' => array(
 			'an automated test suite runs every calculator in a real browser and compares its output with hand-worked examples and an independent reference implementation,' => 'every calculator\'s output is compared with hand-worked examples, and the original calculators are also run by an automated test suite in a real browser against an independent reference implementation,',
@@ -364,8 +368,8 @@ function cmc_content_sync_replacements() {
  */
 function cmc_page_bodies() {
 	return array(
-		'methodology'    => '2026-10-25.4',
-		'privacy-policy' => '2026-10-26',
+		'methodology'    => '2026-12-24.1',
+		'privacy-policy' => '2026-12-24',
 		'terms'          => '2026-10-26',
 	);
 }
