@@ -112,7 +112,7 @@ $more      = array_diff( array_unique( array_merge( $next, $all_slugs ) ), array
 			<div><dt>Accounts charged interest</dt><dd><?php echo esc_html( $g19['assessed'] ); ?>%</dd></div>
 			<div><dt>All accounts</dt><dd><?php echo esc_html( $g19['all'] ); ?>%</dd></div>
 		</dl>
-		<p>Federal Reserve <a href="https://www.federalreserve.gov/releases/g19/current/default.htm" target="_blank" rel="noopener">G.19 release</a> of <?php echo esc_html( $g19['released'] ); ?>, covering <?php echo esc_html( $g19['quarter'] ); ?>. See the <a href="<?php echo esc_url( $guide_url( 'average-credit-card-interest-rate-2026' ) ); ?>">average credit card interest rate</a> guide for the trend and why the two averages differ.</p>
+		<p>Federal Reserve <a href="<?php echo esc_url( $g19['url'] ); ?>" target="_blank" rel="noopener">G.19 release of <?php echo esc_html( $g19['released'] ); ?></a>, covering <?php echo esc_html( $g19['quarter'] ); ?>. See the <a href="<?php echo esc_url( $guide_url( 'average-credit-card-interest-rate-2026' ) ); ?>">average credit card interest rate</a> guide for the trend and why the two averages differ.</p>
 	</section>
 
 	<h2><?php echo (int) count( $more ); ?> More Calculators</h2>
