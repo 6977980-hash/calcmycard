@@ -27,7 +27,7 @@ $is_guides = ( 'guides' === $slug );
 	</div>
 </div>
 
-<div class="cmc-container" style="padding: 30px 0 60px;">
+<div class="cmc-container" style="padding-block: 30px 60px;">
 	<?php if ( $is_guides ) : ?>
 		<div class="cmc-hub-grid">
 			<?php foreach ( cmc_articles() as $a ) : ?>
