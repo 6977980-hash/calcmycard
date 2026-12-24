@@ -18,6 +18,41 @@
 	} );
 
 	/**
+	 * Tables that scroll inside their box (wide ones on phones, long
+	 * schedules) get a tab stop and a name, so keyboard users can reach and
+	 * scroll them. Tables that fit stay out of the tab order.
+	 */
+	function labelScrollers() {
+		[].forEach.call( document.querySelectorAll( '.cmc-example-wrap, .cmc-table-wrap' ), function ( box ) {
+			var scrolls = box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1;
+			if ( scrolls === box.hasAttribute( 'tabindex' ) ) {
+				return;
+			}
+			if ( ! scrolls ) {
+				[ 'tabindex', 'role', 'aria-label' ].forEach( function ( a ) { box.removeAttribute( a ); } );
+				return;
+			}
+			var heads = [].map.call( box.querySelectorAll( 'thead th' ), function ( th ) { return th.textContent.trim(); } ).filter( Boolean );
+			box.setAttribute( 'tabindex', '0' );
+			box.setAttribute( 'role', 'group' );
+			box.setAttribute( 'aria-label', 'Scrollable table' + ( heads.length ? ': ' + heads.join( ', ' ) : '' ) );
+		} );
+	}
+	document.addEventListener( 'DOMContentLoaded', function () {
+		var timer;
+		var later = function () { clearTimeout( timer ); timer = setTimeout( labelScrollers, 150 ); };
+		labelScrollers();
+		window.addEventListener( 'resize', later );
+		// "Month-by-month schedule" boxes have no size until opened.
+		document.addEventListener( 'toggle', later, true );
+		// Calculators rebuild their tables whenever an input changes.
+		var calc = document.querySelector( '.cmc-calculator' );
+		if ( calc && window.MutationObserver ) {
+			new MutationObserver( later ).observe( calc, { childList: true, subtree: true } );
+		}
+	} );
+
+	/**
 	 * Line chart (inline SVG) from a table whose rows are
 	 * period | series A % | series B %, with the series names in <thead>.
 	 */

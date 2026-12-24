@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CMC_CONTENT_SYNC', '2026-12-24.3' );
+define( 'CMC_CONTENT_SYNC', '2026-12-24.4' );
 
 function cmc_maybe_sync_content() {
 	if ( get_option( 'cmc_content_sync' ) === CMC_CONTENT_SYNC ) {
@@ -358,11 +358,17 @@ function cmc_content_sync_replacements() {
 			// Dec 24, 2026: homepage and mini calculator tests added.
 			'The suite has 169 test cases covering all 16 calculators,' => 'The suite has 176 test cases covering all 16 calculators,',
 			'December 24, 2026 &mdash; all 169 cases passed.' => 'December 24, 2026 &mdash; all 176 cases passed.',
+			// Dec 24, 2026: source link, review date, Excel formula and IndexNow tests added; Regulation Z links and review date updated.
+			'The suite has 176 test cases covering all 16 calculators,' => 'The suite has 185 test cases covering all 16 calculators,',
+			'December 24, 2026 &mdash; all 176 cases passed.' => 'December 24, 2026 &mdash; all 185 cases passed.',
+			'<a href="https://www.consumerfinance.gov/rules-policy/regulations/1026/" target="_blank" rel="noopener">Regulation Z (Truth in Lending)</a> for rules' => '<a href="https://www.law.cornell.edu/cfr/text/12/part-1026" target="_blank" rel="noopener">Regulation Z (Truth in Lending)</a>, linked to the regulation&rsquo;s text at Cornell&rsquo;s Legal Information Institute, for rules',
+			'were last reviewed on <strong>September 25, 2026</strong>' => 'were last reviewed on <strong>December 24, 2026</strong>',
 		),
 		'editorial-policy' => array(
 			'an automated test suite runs every calculator in a real browser and compares its output with hand-worked examples and an independent reference implementation,' => 'every calculator\'s output is compared with hand-worked examples, and the original calculators are also run by an automated test suite in a real browser against an independent reference implementation,',
 			'every calculator\'s output is compared with hand-worked examples, and the original calculators are also run by an automated test suite in a real browser against an independent reference implementation,' => 'an automated test suite checks all 15 calculators in a real browser against hand-worked examples, and the shared formulas against an independent reference implementation,',
 			'an automated test suite checks all 15 calculators in a real browser' => 'an automated test suite checks all 16 calculators in a real browser',
+			'cited rules was on September 25, 2026.' => 'cited rules was on December 24, 2026.',
 		),
 	);
 }
@@ -374,7 +380,7 @@ function cmc_content_sync_replacements() {
  */
 function cmc_page_bodies() {
 	return array(
-		'methodology'    => '2026-12-24.3',
+		'methodology'    => '2026-12-24.4',
 		'privacy-policy' => '2026-12-24',
 		'terms'          => '2026-10-26',
 	);

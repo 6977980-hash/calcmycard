@@ -57,10 +57,16 @@
 			filename: 'credit-card-payoff-schedule.csv',
 			headers: [ 'Month' ].concat( lastCharges > 0 ? [ 'New charges' ] : [], [ 'Payment', 'Interest', 'Principal', 'Ending balance' ] ),
 			rows: lastSchedule.map( function ( r ) {
-				return [ r.month ].concat( lastCharges > 0 ? [ r.charges.toFixed( 2 ) ] : [], [ r.payment.toFixed( 2 ), r.interest.toFixed( 2 ), r.principal.toFixed( 2 ), r.balance.toFixed( 2 ) ] );
+				return [ r.month ].concat( lastCharges > 0 ? [ r.charges.toFixed( 2 ) ] : [], [ r.payment.toFixed( 2 ), r.interest.toFixed( 2 ), principalOf( r ).toFixed( 2 ), r.balance.toFixed( 2 ) ] );
 			} ),
 		};
 	} );
+
+	// Principal = payment - interest after both are rounded to the cent, so
+	// each row adds up (same rule as the Interest Calculator's CSV).
+	function principalOf( r ) {
+		return ( Math.round( r.payment * 100 ) - Math.round( r.interest * 100 ) ) / 100;
+	}
 
 	function show( id, visible ) {
 		root.querySelector( '#' + id ).closest( '.cmc-field' ).style.display = visible ? '' : 'none';
@@ -141,7 +147,7 @@
 		lastSchedule = result.schedule;
 		lastCharges = charges;
 		root.querySelector( '#schedule-wrap' ).innerHTML = UI.table( [ 'Month' ].concat( charges > 0 ? [ 'New charges' ] : [], [ 'Payment', 'Interest', 'Principal', 'Balance' ] ), result.schedule.map( function ( r ) {
-			return [ r.month ].concat( charges > 0 ? [ F.currency( r.charges ) ] : [], [ F.currency( r.payment ), F.currency( r.interest ), F.currency( r.principal ), F.currency( r.balance ) ] );
+			return [ r.month ].concat( charges > 0 ? [ F.currency( r.charges ) ] : [], [ F.currency( r.payment ), F.currency( r.interest ), F.currency( principalOf( r ) ), F.currency( r.balance ) ] );
 		} ) );
 		if ( goal ) {
 			answer.innerHTML = '<span class="cmc-answer-label">Payment you need</span><p>To pay off ' + F.currency( balance ) + ' at ' + F.percent( apr ) + ' APR in ' + months + ' month' + ( months === 1 ? '' : 's' ) + ', pay <strong>' + F.currency( payment ) + ' a month</strong>. You\'d pay ' + F.currency( result.totalInterest ) + ' in interest and be debt-free in ' + dateStr + ( charges > 0 ? ', even while adding ' + F.currency( charges ) + ' of new charges each month.</p>' : ', assuming no new charges.</p>' );

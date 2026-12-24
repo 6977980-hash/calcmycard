@@ -257,8 +257,12 @@ function cmc_site_author() {
  */
 function cmc_qa_status() {
 	return array(
-		'cases'    => 176,
+		'cases'    => 185,
 		'last_run' => '2026-12-24',
+		// Last review of the formulas and cited rules. The same date is printed
+		// on About, Methodology and the Editorial Policy; tests/unit/content.test.js
+		// fails if one of them says something else.
+		'last_review' => '2026-12-24',
 		// Calculators not covered by the automated suite (none since
 		// Oct 16, 2026: all 16 are).
 		'not_in_suite' => array(),
@@ -467,51 +471,51 @@ function cmc_sources() {
 		),
 		'regz-1026-5'       => array(
 			'title'     => 'Regulation Z § 1026.5 – statements delivered at least 21 days before the due date',
-			'publisher' => 'Consumer Financial Protection Bureau',
-			'url'       => 'https://www.consumerfinance.gov/rules-policy/regulations/1026/5/',
-			'checked'   => '2026-09-25',
+			'publisher' => 'Code of Federal Regulations, 12 CFR Part 1026 (Cornell Legal Information Institute)',
+			'url'       => 'https://www.law.cornell.edu/cfr/text/12/1026.5',
+			'checked'   => '2026-12-24',
 		),
 		'regz-1026-7'       => array(
 			'title'     => 'Regulation Z § 1026.7(b)(12) – minimum payment warning on statements',
-			'publisher' => 'Consumer Financial Protection Bureau',
-			'url'       => 'https://www.consumerfinance.gov/rules-policy/regulations/1026/7/',
-			'checked'   => '2026-09-25',
+			'publisher' => 'Code of Federal Regulations, 12 CFR Part 1026 (Cornell Legal Information Institute)',
+			'url'       => 'https://www.law.cornell.edu/cfr/text/12/1026.7',
+			'checked'   => '2026-12-24',
 		),
 		'regz-1026-9'       => array(
 			'title'     => 'Regulation Z § 1026.9(c) – no advance notice needed when a variable APR changes with its index',
-			'publisher' => 'Consumer Financial Protection Bureau',
-			'url'       => 'https://www.consumerfinance.gov/rules-policy/regulations/1026/9/',
-			'checked'   => '2026-10-04',
+			'publisher' => 'Code of Federal Regulations, 12 CFR Part 1026 (Cornell Legal Information Institute)',
+			'url'       => 'https://www.law.cornell.edu/cfr/text/12/1026.9',
+			'checked'   => '2026-12-24',
 		),
 		'regz-1026-10'      => array(
 			'title'     => 'Regulation Z § 1026.10 – payment cutoff no earlier than 5 p.m.; due dates on non-business days',
-			'publisher' => 'Consumer Financial Protection Bureau',
-			'url'       => 'https://www.consumerfinance.gov/rules-policy/regulations/1026/10/',
-			'checked'   => '2026-10-16',
+			'publisher' => 'Code of Federal Regulations, 12 CFR Part 1026 (Cornell Legal Information Institute)',
+			'url'       => 'https://www.law.cornell.edu/cfr/text/12/1026.10',
+			'checked'   => '2026-12-24',
 		),
 		'regz-1026-52'      => array(
 			'title'     => 'Regulation Z § 1026.52(b) – limits on late fees and other penalty fees',
-			'publisher' => 'Consumer Financial Protection Bureau',
-			'url'       => 'https://www.consumerfinance.gov/rules-policy/regulations/1026/52/',
-			'checked'   => '2026-10-25',
+			'publisher' => 'Code of Federal Regulations, 12 CFR Part 1026 (Cornell Legal Information Institute)',
+			'url'       => 'https://www.law.cornell.edu/cfr/text/12/1026.52',
+			'checked'   => '2026-12-24',
 		),
 		'regz-1026-53'      => array(
 			'title'     => 'Regulation Z § 1026.53 – payments above the minimum go to the highest-APR balance first',
-			'publisher' => 'Consumer Financial Protection Bureau',
-			'url'       => 'https://www.consumerfinance.gov/rules-policy/regulations/1026/53/',
-			'checked'   => '2026-09-25',
+			'publisher' => 'Code of Federal Regulations, 12 CFR Part 1026 (Cornell Legal Information Institute)',
+			'url'       => 'https://www.law.cornell.edu/cfr/text/12/1026.53',
+			'checked'   => '2026-12-24',
 		),
 		'regz-1026-54'      => array(
 			'title'     => 'Regulation Z § 1026.54 – no interest on earlier cycles\' balances or on grace-period balances repaid on time',
-			'publisher' => 'Consumer Financial Protection Bureau',
-			'url'       => 'https://www.consumerfinance.gov/rules-policy/regulations/1026/54/',
-			'checked'   => '2026-10-25',
+			'publisher' => 'Code of Federal Regulations, 12 CFR Part 1026 (Cornell Legal Information Institute)',
+			'url'       => 'https://www.law.cornell.edu/cfr/text/12/1026.54',
+			'checked'   => '2026-12-24',
 		),
 		'regz-1026-55'      => array(
 			'title'     => 'Regulation Z § 1026.55 – limits on raising APRs, including the 60-days-late rule',
-			'publisher' => 'Consumer Financial Protection Bureau',
-			'url'       => 'https://www.consumerfinance.gov/rules-policy/regulations/1026/55/',
-			'checked'   => '2026-09-25',
+			'publisher' => 'Code of Federal Regulations, 12 CFR Part 1026 (Cornell Legal Information Institute)',
+			'url'       => 'https://www.law.cornell.edu/cfr/text/12/1026.55',
+			'checked'   => '2026-12-24',
 		),
 		'fr-safe-harbor-2022' => array(
 			'title'     => 'Regulation Z annual threshold adjustments: late fee safe harbor of $30 and $41 from January 1, 2022 (86 FR 60357)',
