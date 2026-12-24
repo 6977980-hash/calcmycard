@@ -4,7 +4,7 @@ Theme URI: https://calcmycard.com
 Author: Ali Ahmad
 Author URI: https://calcmycard.com/about/
 Description: A fast, lightweight, SEO/AEO-optimized WordPress theme purpose-built for a credit card calculator authority site. Built for Core Web Vitals, schema markup, and AdSense-ready layout.
-Version: 1.0.43
+Version: 1.0.44
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 6.6
@@ -160,21 +160,53 @@ code { background: var(--cmc-bg-alt); padding: 0.1em 0.4em; border-radius: 4px; 
 .cmc-dek { font-size: 1.06rem; color: var(--cmc-text-muted); max-width: 720px; }
 .cmc-updated { font-size: 0.84rem; color: var(--cmc-text-muted); }
 
-/* Homepage hero: copy + illustration */
+/* Homepage hero: copy + mini calculator */
 .cmc-page-hero--home { padding: 52px 0 56px; }
-.cmc-hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 44px; align-items: center; }
+.cmc-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 44px; align-items: center; }
 .cmc-page-hero--home h1 { font-size: 2.75rem; line-height: 1.12; margin: 10px 0 16px; }
 .cmc-page-hero--home .cmc-dek { margin-bottom: 0; }
-.cmc-hero-art img { width: 100%; max-width: 480px; margin-left: auto; }
-@media (max-width: 900px) {
-  .cmc-hero-grid { grid-template-columns: 1fr; gap: 26px; }
-  .cmc-hero-art img { margin: 0 auto; max-width: 420px; }
-}
+@media (max-width: 900px) { .cmc-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
 @media (max-width: 700px) {
-  .cmc-hero-art { display: none; }
-  .cmc-page-hero--home { padding: 38px 0 34px; }
+  .cmc-page-hero--home { padding: 32px 0 34px; }
   .cmc-page-hero--home h1, h1 { font-size: 1.95rem; }
 }
+
+/* Homepage mini calculator */
+.cmc-mini-calc { background: var(--cmc-surface); color: var(--cmc-text); border-radius: var(--cmc-radius); padding: 24px; }
+.cmc-mini-calc h2 { margin: 0 0 16px; font-size: 1.2rem; }
+.cmc-mini-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: end; }
+.cmc-mini-calc .cmc-calc-error { margin: 12px 0 0; }
+.cmc-mini-results { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin: 18px 0; }
+.cmc-mini-results div { border-top: 1px solid var(--cmc-border); padding: 10px 0; }
+.cmc-mini-results .cmc-mini-main { grid-column: 1 / -1; }
+.cmc-mini-results dt { font-size: 0.84rem; color: var(--cmc-text-muted); }
+.cmc-mini-results dd { margin: 0; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cmc-mini-results .cmc-mini-main dd { font-size: 2rem; font-weight: 800; line-height: 1.2; }
+.cmc-mini-calc .cmc-btn:hover { text-decoration: none; }
+.cmc-mini-note { margin: 14px 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--cmc-text-muted); }
+@media (max-width: 480px) {
+  .cmc-mini-calc { padding: 20px 16px; }
+  .cmc-mini-fields { grid-template-columns: 1fr 1fr; }
+  .cmc-mini-fields .cmc-field:last-child { grid-column: 1 / -1; }
+  .cmc-mini-calc .cmc-btn { width: 100%; justify-content: center; }
+}
+
+/* Homepage trust strip + average APR snapshot */
+.cmc-trust-strip { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 28px; font-size: 0.88rem; line-height: 1.55; color: var(--cmc-text-muted); }
+@media (max-width: 900px) { .cmc-trust-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .cmc-trust-strip { grid-template-columns: minmax(0, 1fr); } }
+.cmc-trust-strip strong { display: block; color: var(--cmc-text); font-size: 0.95rem; }
+.cmc-trust-strip a { text-decoration: underline; text-underline-offset: 3px; }
+/* Two classes: the .cmc-hub-grid rule comes later in this file. */
+.cmc-hub-grid.cmc-hub-grid--guides { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.cmc-hub-grid.cmc-hub-grid--top { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
+.cmc-hub-grid.cmc-hub-grid--top .cmc-hub-card { padding: 24px; }
+.cmc-hub-grid.cmc-hub-grid--top .cmc-hub-card h3 { font-size: 1.25rem; }
+.cmc-apr-snapshot dl { display: flex; flex-wrap: wrap; gap: 12px 48px; margin: 0 0 12px; }
+.cmc-apr-snapshot dt { font-size: 0.88rem; color: var(--cmc-text-muted); }
+.cmc-apr-snapshot dd { margin: 0; font-size: 2rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.cmc-apr-snapshot p { max-width: var(--cmc-content-max); }
+.cmc-apr-snapshot p a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Main grid: content + sidebar (ad-ready) */
 .cmc-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; padding: 30px 0 60px; align-items: start; }

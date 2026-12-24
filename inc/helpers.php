@@ -140,6 +140,106 @@ function cmc_calculator_count_word() {
 	return isset( $words[ $n ] ) ? $words[ $n ] : (string) $n;
 }
 
+/**
+ * Latest Federal Reserve G.19 credit card rates, shown on the homepage
+ * (mini calculator default APR, APR snapshot, FAQ). The same numbers are in
+ * the average-rate guide (content/articles/average-credit-card-interest-rate-2026.html)
+ * and the Interest Calculator FAQ; tests/unit/homepage.test.js fails if they
+ * drift apart, so update all three in the monthly rate update.
+ */
+function cmc_g19_rates() {
+	return array(
+		'assessed' => '22.36', // Accounts charged interest.
+		'all'      => '21.19', // All accounts.
+		'quarter'  => 'Q3 2026',
+		'released' => 'October 7, 2026',
+	);
+}
+
+/**
+ * Estimate for the homepage mini calculator, the same math as
+ * assets/js/home-mini-calc.js and CMCFinance.amortize (interest at APR / 12
+ * added each month, then the payment). Used to print the default
+ * results in the HTML so they show before (and without) JavaScript.
+ *
+ * @return array{interest: float, months: int|null, total: float|null}
+ */
+function cmc_mini_estimate( $balance, $apr, $payment ) {
+	$rate     = $apr / 100 / 12;
+	$interest = round( $balance * $rate, 2 );
+	$months   = 0;
+	$total    = 0.0;
+	while ( $balance > 0.005 && $months < 600 ) {
+		$months++;
+		$charge = $balance * $rate;
+		$paid   = min( $payment, $balance + $charge );
+		if ( $paid - $charge <= 1e-9 ) {
+			return array( 'interest' => min( $interest, $payment ), 'months' => null, 'total' => null );
+		}
+		$balance = max( 0, $balance - ( $paid - $charge ) );
+		$total  += $charge;
+	}
+	if ( $balance > 0.005 ) {
+		return array( 'interest' => min( $interest, $payment ), 'months' => null, 'total' => null );
+	}
+	return array( 'interest' => min( $interest, $payment ), 'months' => $months, 'total' => $total );
+}
+
+/** "4 years, 5 months", the same wording as CMCFinance.monthsToYearsMonths. */
+function cmc_years_months( $months ) {
+	$y     = intdiv( $months, 12 );
+	$m     = $months % 12;
+	$parts = array();
+	if ( $y > 0 ) {
+		$parts[] = $y . ( 1 === $y ? ' year' : ' years' );
+	}
+	if ( $m > 0 || 0 === $y ) {
+		$parts[] = $m . ( 1 === $m ? ' month' : ' months' );
+	}
+	return implode( ', ', $parts );
+}
+
+/**
+ * Homepage FAQ. One list feeds the visible FAQ in front-page.php and the
+ * FAQPage schema in inc/schema.php. These questions are deliberately not
+ * the ones on the Interest Calculator page (Batch 3 plan, 30 Nov 2026).
+ */
+function cmc_home_faqs() {
+	$g19   = cmc_g19_rates();
+	$guide = function ( $slug, $text ) {
+		return '<a href="' . esc_url( home_url( '/guides/' . $slug . '/' ) ) . '">' . $text . '</a>';
+	};
+	$calc  = function ( $slug, $text ) {
+		return '<a href="' . esc_url( home_url( '/calculators/' . $slug . '/' ) ) . '">' . $text . '</a>';
+	};
+	return array(
+		array(
+			'q' => 'When does credit card interest start?',
+			'a' => 'On purchases, most cards charge no interest if you paid the previous statement balance in full by the due date. That is the grace period, and issuers must send your statement at least 21 days before the due date. Once you carry a balance past the due date, new purchases are usually charged interest from the day you make them, and cash advances are charged interest from day one on most cards. ' . $guide( 'how-does-credit-card-interest-work', 'How credit card interest works' ) . ' explains the math.',
+		),
+		array(
+			'q' => 'How much is 26.99% APR on $3,000?',
+			'a' => 'About $67 a month ($3,000 × 26.99% ÷ 12), or about $810 over a year if the balance stays at $3,000. Issuers that use a daily rate charge about $2.22 a day, which is roughly $68.77 in a 31-day billing cycle. Try your own balance in the ' . $calc( 'credit-card-apr-calculator', 'APR calculator' ) . '.',
+		),
+		array(
+			'q' => 'What is the average credit card APR in 2026?',
+			'a' => 'The Federal Reserve\'s G.19 release of ' . $g19['released'] . ' puts it at ' . $g19['assessed'] . '% on accounts that were charged interest and ' . $g19['all'] . '% across all accounts (' . $g19['quarter'] . '). Trackers that average advertised card offers usually show a lower figure, around 19% to 20%. See the ' . $guide( 'average-credit-card-interest-rate-2026', 'average credit card interest rate guide' ) . ' for the trend.',
+		),
+		array(
+			'q' => 'Is it better to pay a credit card in full or make the minimum payment?',
+			'a' => 'Paying the full statement balance by the due date is cheaper: you keep the grace period and pay no interest on purchases. The minimum payment keeps the account in good standing, but the rest of the balance is charged interest, and early on much of each minimum payment goes to interest. If you can\'t pay in full, pay as much above the minimum as you can. ' . $guide( 'pay-in-full-vs-minimum-payment', 'Pay in full vs. minimum payment' ) . ' compares the two with numbers.',
+		),
+		array(
+			'q' => 'What is a balance transfer fee?',
+			'a' => 'A one-time charge, commonly 3% to 5% of the amount you move, added to the new card\'s balance. Moving $5,000 costs $150 at 3% or $250 at 5%, and issuers charge it even on a 0% offer. ' . $guide( 'balance-transfer-fees-explained', 'Balance transfer fees explained' ) . ' shows when the fee pays for itself.',
+		),
+		array(
+			'q' => 'Which calculator should I use?',
+			'a' => 'To see what your card costs each month, use the ' . $calc( 'credit-card-interest-calculator', 'Interest Calculator' ) . '. To turn an APR into dollars, use the ' . $calc( 'credit-card-apr-calculator', 'APR Calculator' ) . '. To check your minimum payment, use the ' . $calc( 'minimum-payment-calculator', 'Minimum Payment Calculator' ) . '. To plan a debt-free date, use the ' . $calc( 'credit-card-payoff-calculator', 'Payoff Calculator' ) . '. For more than one card, use the ' . $calc( 'debt-payoff-snowball-avalanche', 'Multi-Card Payoff Calculator' ) . '.',
+		),
+	);
+}
+
 function cmc_site_author() {
 	return apply_filters( 'cmc_site_author', array(
 		'name'     => 'Ali Ahmad',
@@ -157,7 +257,7 @@ function cmc_site_author() {
  */
 function cmc_qa_status() {
 	return array(
-		'cases'    => 169,
+		'cases'    => 176,
 		'last_run' => '2026-12-24',
 		// Calculators not covered by the automated suite (none since
 		// Oct 16, 2026: all 16 are).

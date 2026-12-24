@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CMC_THEME_VERSION', '1.0.43' );
+define( 'CMC_THEME_VERSION', '1.0.44' );
 define( 'CMC_THEME_DIR', get_template_directory() );
 define( 'CMC_THEME_URI', get_template_directory_uri() );
 
@@ -49,6 +49,10 @@ function cmc_enqueue_assets() {
 	wp_enqueue_script( 'cmc-finance-math', CMC_THEME_URI . '/assets/js/finance-math.js', array(), CMC_THEME_VERSION, true );
 	wp_enqueue_script( 'cmc-chart', CMC_THEME_URI . '/assets/js/chart-helper.js', array( 'cmc-finance-math' ), CMC_THEME_VERSION, true );
 	wp_enqueue_script( 'cmc-ui', CMC_THEME_URI . '/assets/js/ui-helper.js', array( 'cmc-finance-math' ), CMC_THEME_VERSION, true );
+
+	if ( is_front_page() ) {
+		wp_enqueue_script( 'cmc-home-mini', CMC_THEME_URI . '/assets/js/home-mini-calc.js', array( 'cmc-finance-math', 'cmc-ui' ), CMC_THEME_VERSION, true );
+	}
 
 	// Per-page calculator script: on calculator pages, and on guides that
 	// embed a calculator ('embed_calc' in inc/data-articles.php).
