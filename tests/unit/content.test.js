@@ -42,3 +42,15 @@ test( 'G-2: the statement balance guide is linked from other pages', () => {
 	const from = files.filter( ( f ) => ! f.endsWith( '/' + slug + '.html' ) && read( f ).includes( '/guides/' + slug + '/' ) );
 	assert.ok( from.length >= 5, 'linked from ' + from.length + ' page(s)' );
 } );
+
+test( 'Minimum payment page answers for Chase, Discover, Citi and Capital One', () => {
+	const body = read( 'content/calculators/minimum-payment-calculator.html' );
+	assert.ok( body.includes( '<h2>Chase Minimum Payment Calculator</h2>' ) );
+	for ( const name of [ 'Discover', 'Citi', 'Capital One' ] ) {
+		assert.ok( body.includes( '<h3>' + name + ' minimum payment</h3>' ), name );
+	}
+	// Discover's round-up is stated wherever its formula is.
+	for ( const f of [ 'content/calculators/minimum-payment-calculator.html', 'content/articles/credit-card-minimum-payment-study-2026.html', 'content/articles/how-to-calculate-minimum-payment-formula.html', 'content/pages/methodology.html', 'inc/data-calculators.php' ] ) {
+		assert.ok( read( f ).includes( 'rounded up to the next dollar' ), f );
+	}
+} );

@@ -204,7 +204,7 @@ function cmc_articles() {
 			'title'            => 'The Minimum Payment Trap: How Long Each Big Issuer\'s Minimum Takes (2026 Study)',
 			'breadcrumb'       => 'Minimum Payment Study 2026',
 			'seo_title'        => 'Minimum Payments by Issuer: Chase, Citi & More (2026 Study)',
-			'meta_description' => 'We ran Chase, Citi, Capital One, Discover and Amex minimum payment formulas on the same balance: 15 to 20 years and up to $11,529 interest on $5,000.',
+			'meta_description' => 'We ran Chase, Citi, Capital One, Discover and Amex minimum payment formulas on the same balance: 15 to 20 years and up to $11,258 interest on $5,000.',
 			'target_keyword'   => 'credit card minimum payment by issuer',
 			'sources'          => array( 'fed-g19', 'regz-1026-7' ),
 			'related_calculators' => array( 'minimum-payment-calculator', 'credit-card-payoff-calculator' ),
