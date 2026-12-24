@@ -131,5 +131,12 @@ test( 'N5: text links are underlined and scrolling tables take keyboard focus', 
 	await page.evaluate( () => { document.getElementById( 'calc' ).innerHTML = '<div class="cmc-table-wrap"><table><thead><tr><th>Month</th></tr></thead><tbody>' + '<tr><td>1</td></tr>'.repeat( 60 ) + '</tbody></table></div>'; } );
 	await page.waitForSelector( '.cmc-table-wrap[tabindex="0"]' );
 	assert.ok( await page.evaluate( () => document.documentElement.scrollWidth <= innerWidth ), 'the guide fits a phone' );
+	// Text keeps a gap from both screen edges, in the grid and in templates
+	// that set their own container padding.
+	const gap = await page.evaluate( () => { const r = document.querySelector( '.cmc-content-narrow > p' ).getBoundingClientRect(); return [ r.left, innerWidth - r.right ]; } );
+	assert.deepEqual( gap, [ 20, 20 ] );
+	for ( const f of fs.readdirSync( THEME ).filter( ( n ) => n.endsWith( '.php' ) ) ) {
+		assert.ok( ! /class="cmc-container[^>]*padding:/.test( fs.readFileSync( path.join( THEME, f ), 'utf8' ) ), f + ': use padding-block on .cmc-container' );
+	}
 	await page.close();
 } );
