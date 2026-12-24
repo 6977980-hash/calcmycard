@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CMC_CONTENT_SYNC', '2026-12-24.2' );
+define( 'CMC_CONTENT_SYNC', '2026-12-24.3' );
 
 function cmc_maybe_sync_content() {
 	if ( get_option( 'cmc_content_sync' ) === CMC_CONTENT_SYNC ) {
@@ -355,6 +355,9 @@ function cmc_content_sync_replacements() {
 			// Dec 24, 2026: issuer rounding and study data tests added.
 			'The suite has 166 test cases covering all 16 calculators,' => 'The suite has 169 test cases covering all 16 calculators,',
 			'December 24, 2026 &mdash; all 166 cases passed.' => 'December 24, 2026 &mdash; all 169 cases passed.',
+			// Dec 24, 2026: homepage and mini calculator tests added.
+			'The suite has 169 test cases covering all 16 calculators,' => 'The suite has 176 test cases covering all 16 calculators,',
+			'December 24, 2026 &mdash; all 169 cases passed.' => 'December 24, 2026 &mdash; all 176 cases passed.',
 		),
 		'editorial-policy' => array(
 			'an automated test suite runs every calculator in a real browser and compares its output with hand-worked examples and an independent reference implementation,' => 'every calculator\'s output is compared with hand-worked examples, and the original calculators are also run by an automated test suite in a real browser against an independent reference implementation,',
@@ -371,7 +374,7 @@ function cmc_content_sync_replacements() {
  */
 function cmc_page_bodies() {
 	return array(
-		'methodology'    => '2026-12-24.2',
+		'methodology'    => '2026-12-24.3',
 		'privacy-policy' => '2026-12-24',
 		'terms'          => '2026-10-26',
 	);
