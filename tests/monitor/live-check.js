@@ -6,11 +6,12 @@
 // Checks: robots.txt names a sitemap that returns XML; every calculator,
 // guide and page the theme defines is in the sitemap; every sitemap URL
 // returns 200, is indexable, has a self-referencing canonical and a title;
-// the downloads exist; the live theme version matches the repo; the
-// Hostinger CDN isn't serving a copy much older than s-maxage (A25-016).
+// the downloads exist; the live theme version matches the repo; an old copy
+// from the Hostinger CDN still shows the current content (A25-016).
 'use strict';
 const fs = require( 'node:fs' );
 const path = require( 'node:path' );
+const pageDiff = require( './page-diff.js' );
 
 const SITE = ( process.env.CMC_SITE || 'https://calcmycard.com' ).replace( /\/$/, '' );
 const THEME = path.join( __dirname, '..', '..', 'theme', 'calcmycard' );
@@ -19,6 +20,7 @@ const UA = 'Mozilla/5.0 (compatible; CalcMyCard-monitor/1.0; +https://github.com
 
 const failures = [];
 const notes = [];
+const oldCopies = []; // ages in hours of old CDN copies whose content is current
 const fail = ( msg ) => failures.push( msg );
 
 async function get( url ) {
@@ -113,12 +115,22 @@ async function checkPage( url ) {
 	if ( ! /<title>[^<]{10,}<\/title>/i.test( r.body ) ) {
 		fail( url + ': missing or short <title>' );
 	}
-	// The theme sends s-maxage=600, so a CDN copy should be at most ten
-	// minutes old. An hour leaves room for edge timing; older means the CDN
-	// ignores the header and needs a purge in hPanel (see README, Deploy).
+	// The theme sends s-maxage=600, but the CDN often keeps a copy for days.
+	// That only matters if visitors get outdated content, so an old copy is
+	// compared with a fresh one (a unique query skips the CDN's copy).
 	const age = Number( r.headers.get( 'age' ) || 0 );
 	if ( /HIT/i.test( r.headers.get( 'x-hcdn-cache-status' ) || '' ) && age > 3600 ) {
-		fail( url + ': CDN copy is ' + Math.round( age / 3600 ) + ' h old (purge the CDN in hPanel)' );
+		const hours = Math.round( age / 3600 );
+		const fresh = await get( url + '?monitor=' + Date.now() );
+		if ( fresh.status !== 200 || isChallenge( fresh ) ) {
+			return fail( url + ': CDN copy is ' + hours + ' h old and a fresh copy could not be read (HTTP ' + fresh.status + ')' );
+		}
+		const diff = pageDiff( r.body, fresh.body );
+		if ( diff.length ) {
+			fail( url + ': CDN copy is ' + hours + ' h old and outdated (' + diff.join( ', ' ) + '); purge the CDN in hPanel' );
+		} else {
+			oldCopies.push( hours );
+		}
 	}
 }
 
@@ -148,6 +160,10 @@ async function pool( items, size, fn ) {
 	const urls = [ ...new Set( [ ...expected, ...inSitemap ] ) ];
 	await pool( urls, 4, checkPage );
 
+	if ( oldCopies.length ) {
+		notes.push( oldCopies.length + ' page(s) came from an old CDN copy (up to ' + Math.max( ...oldCopies ) + ' h), with the same content as the live page.' );
+	}
+
 	const downloads = new Set();
 	for ( const dir of [ 'content/articles', 'content/calculators', 'content/pages' ] ) {
 		for ( const f of fs.readdirSync( path.join( THEME, dir ) ) ) {
@@ -161,6 +177,14 @@ async function pool( items, size, fn ) {
 		if ( r.status !== 200 ) {
 			fail( 'Download ' + d + ': HTTP ' + r.status );
 		}
+	}
+
+	// Bing reads this file to trust our IndexNow messages.
+	const key = ( read( 'inc/indexnow.php' ).match( /'CMC_INDEXNOW_KEY', '([0-9a-f]{32})'/ ) || [] )[1];
+	const keyFile = await get( SITE + '/' + key + '.txt' );
+	if ( keyFile.status !== 200 || keyFile.body.trim() !== key ) {
+		const msg = 'IndexNow key file /' + key + '.txt: HTTP ' + keyFile.status;
+		process.env.CMC_EXPECT_VERSION ? fail( msg ) : notes.push( msg + ' (deploy may still be running).' );
 	}
 
 	const repoVersion = ( read( 'style.css' ).match( /^Version:\s*(\S+)/m ) || [] )[1];

@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CMC_THEME_VERSION', '1.0.44' );
+define( 'CMC_THEME_VERSION', '1.0.45' );
 define( 'CMC_THEME_DIR', get_template_directory() );
 define( 'CMC_THEME_URI', get_template_directory_uri() );
 
@@ -100,6 +100,7 @@ require_once CMC_THEME_DIR . '/inc/helpers.php';
 require_once CMC_THEME_DIR . '/inc/hardening.php';
 require_once CMC_THEME_DIR . '/inc/page-sync.php';
 require_once CMC_THEME_DIR . '/inc/embed.php';
+require_once CMC_THEME_DIR . '/inc/indexnow.php';
 
 /**
  * Register the "Calculator Page" and "Article Page" templates so editors can

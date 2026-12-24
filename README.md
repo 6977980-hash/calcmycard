@@ -31,8 +31,8 @@ Hostinger's CDN (`server: hcdn`) sits in front of the site. The theme sends
 `Cache-Control: s-maxage=600`, so a deploy should show everywhere within about ten minutes.
 Check with `curl -sI https://calcmycard.com/ | grep -i 'age\|hcdn'`: on a `HIT`, `age` should
 stay under 600. If a page still shows old content after that, flush the cache in the CDN
-section of the website in hPanel. The live site monitor fails when a CDN copy is more than an
-hour old.
+section of the website in hPanel. The live site monitor compares CDN copies older than an hour
+with a fresh copy, and fails only when the content differs.
 
 A calculator or guide page's "Updated" date (and its schema `dateModified` and sitemap `lastmod`)
 moves to the deploy time only when its file in `content/` or its entry in `inc/data-*.php`
@@ -50,7 +50,9 @@ published on the calculator pages and an independent reference implementation, a
 exists; `content.test.js` guards facts corrected in the 25 Oct 2026 audit (Reg Z 1026.54 on the
 grace period pages, the 2026 late fee safe harbor, homepage privacy FAQ), and `a11y.test.js`
 checks the heading outline (no h2 → h4 skips) and that the Terms of Use page is created and linked, and
-`security.test.js` checks that XML-RPC and pingbacks stay off (`inc/hardening.php`).
+`security.test.js` checks that XML-RPC and pingbacks stay off (`inc/hardening.php`), and
+`indexnow.test.js` runs `inc/indexnow.php` through PHP. The "last reviewed" date on About,
+Methodology and the Editorial Policy must match `last_review` in `cmc_qa_status()`.
 `tests/e2e/` loads each of the 16 calculators in Chromium, including "Copy link to these
 results" round trips, invalid inputs and extreme values; `layout.test.js` fails if a calculator
 shifts the page below it as it renders (lab CLS 0.1 or more at 1280, 800 or 390 px), which means
@@ -65,9 +67,16 @@ build for ubuntu 26.04). When the number of tests changes, update `cmc_qa_status
 
 `npm run monitor` (`tests/monitor/live-check.js`) checks calcmycard.com itself: the sitemap
 named in robots.txt, that every calculator, guide and page is in it and returns 200, is indexable
-and self-canonical, the downloads, and the deployed theme version. The "Live site monitor"
+and self-canonical, the downloads, the IndexNow key file, and the deployed theme version. The "Live site monitor"
 workflow runs it every morning and after each theme deploy; a failed run emails the repository
 owner, and the run summary lists each problem.
+
+## IndexNow
+
+`inc/indexnow.php` tells Bing which pages changed: an hourly WP-Cron job sends pages whose
+modified date moved since the last accepted message, 15 minutes or more after the edit. The key is
+public and served at `/{key}.txt`. Nothing to do by hand; Bing Webmaster Tools lists what it
+received under IndexNow.
 
 ## Rolling back a release
 

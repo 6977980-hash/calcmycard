@@ -1,9 +1,9 @@
 <div class="cmc-answer-box">
 <span class="cmc-answer-label">Quick Answer</span>
-<p>You can calculate credit card interest in a spreadsheet using a simple formula: =Balance*(APR/12), applied month by month with the previous month's ending balance carried forward. You can also download our free Excel template below, which has every formula already built in.</p>
+<p>To calculate one month of credit card interest in Excel, put the balance in B4 and the APR in B5 (typed as 24.99%), then enter <code>=ROUND(B4*B5/12,2)</code>. A $5,000 balance at 24.99% APR gives $104.13. For a full payoff schedule, carry each month's ending balance into the next row, or download the free template below, which has every formula built in.</p>
 </div>
 
-<p>If you're comfortable in a spreadsheet, building your own credit card interest formula is entirely doable &mdash; here's exactly how, along with the common mistakes that throw off the results.</p>
+<figure class="cmc-figure"><img src="/wp-content/themes/calcmycard/assets/images/excel-template-preview.webp" width="1400" height="881" alt="The Excel template: yellow cells for a $5,000 balance, 24.99% APR and $150 payment, the results (58 months, $3,622.26 total interest), and the first 13 months of the schedule"><figcaption>The template with its sample numbers. The cell names in the formulas on this page match it.</figcaption></figure>
 
 <h2>Download the free template</h2>
 <p><a class="cmc-btn" href="/wp-content/themes/calcmycard/assets/downloads/credit-card-interest-calculator-template.xlsx" download>Download the Excel template (.xlsx)</a> <a class="cmc-btn cmc-btn-secondary" href="https://docs.google.com/spreadsheets/d/1i120FottGK7FHtIlsUsFJ1w3KiF0wmrwJYlIh3jFmgk/copy" target="_blank" rel="noopener">Make a copy in Google Sheets</a></p>
@@ -18,17 +18,39 @@
 </ol>
 <p>Your copy lives in your own Google Drive, so the numbers you enter stay private to you.</p>
 
-<h2>The basic monthly formula</h2>
-<p>In a new sheet, set up columns for Month, Starting Balance, Interest, Payment, Principal, and Ending Balance. Your interest formula for each row is simply <code>=StartingBalance*(APR/12)</code>. Principal is <code>=Payment-Interest</code>, and Ending Balance is <code>=StartingBalance-Principal</code>. Each new row's Starting Balance references the previous row's Ending Balance, and you drag the formulas down until the balance reaches zero.</p>
+<h2 id="formulas">Credit card interest formulas for Excel and Google Sheets</h2>
+<p>These work in both. They use the template's cells: balance in <strong>B4</strong>, APR in <strong>B5</strong>, and monthly payment in <strong>B6</strong>. The results are for $5,000 at 24.99% APR and $150 a month.</p>
+<div class="cmc-example-wrap"><table>
+<thead><tr><th>What you want</th><th>Formula</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Interest for one month</td><td><code>=ROUND(B4*B5/12,2)</code></td><td>$104.13</td></tr>
+<tr><td>Interest for a 30-day cycle, daily rate</td><td><code>=ROUND(B4*B5/365*30,2)</code></td><td>$102.70</td></tr>
+<tr><td>Months to pay off</td><td><code>=ROUNDUP(NPER(B5/12,-B6,B4),0)</code></td><td>58</td></tr>
+<tr><td>Total interest, close estimate</td><td><code>=NPER(B5/12,-B6,B4)*B6-B4</code></td><td>$3,621.91</td></tr>
+<tr><td>Payment to be debt-free in 24 months</td><td><code>=PMT(B5/12,24,-B4)</code></td><td>$266.83</td></tr>
+</tbody>
+</table></div>
+<p>NPER counts a part month at the end, so its total is a few cents away from the schedule's $3,622.26. If the payment doesn't cover the first month's interest, NPER returns a #NUM! error: the balance would never be paid off. The daily formula is closer to how many issuers work; use your average daily balance and the days in your billing cycle.</p>
+
+<h2>Build the month-by-month schedule</h2>
+<p>In the template, the schedule starts in row 14. These are the first row's formulas, simplified:</p>
+<ul>
+<li><strong>Starting balance (B14):</strong> <code>=B4</code>, then <code>=F14</code> in the next row, so each month starts from the last ending balance.</li>
+<li><strong>Interest (C14):</strong> <code>=ROUND(B14*$B$5/12,2)</code></li>
+<li><strong>Payment (D14):</strong> <code>=MIN($B$6+$B$7,B14+C14)</code>, where B7 is any extra payment. MIN keeps the last payment from being more than you owe.</li>
+<li><strong>Principal (E14):</strong> <code>=D14-C14</code></li>
+<li><strong>Ending balance (F14):</strong> <code>=B14-E14</code></li>
+</ul>
+<p>Copy the second row down until the ending balance reaches zero. The $ signs keep the APR and payment cells fixed while you copy.</p>
 
 <h2>Where spreadsheet formulas commonly go wrong</h2>
 <p>The most frequent error is using a flat annual formula (Balance &times; APR) without dividing by 12, which dramatically overstates monthly interest. The second most common mistake is forgetting to carry the previous month's <em>ending</em> balance into the next month's <em>starting</em> balance, which produces a payoff timeline that never actually finishes.</p>
 
-<h2>Adding an amortization table</h2>
-<p>Once the basic formula works, extending it into a full amortization table just means continuing the row-by-row calculation until the balance hits zero, then using a COUNT or MATCH function to find your payoff month automatically, and a SUM function to total your interest column for the total interest paid.</p>
+<h2>Adding up the totals</h2>
+<p>Once the schedule reaches zero, <code>=SUM(C14:C613)</code> gives the total interest and <code>=COUNTIF(B14:B613,"&gt;0.005")</code> counts the months to pay off, for a schedule that fills rows 14 to 613 like the template's.</p>
 
 <h2>Handling a payment that changes month to month</h2>
-<p>If you're modeling a minimum payment that recalculates as your balance shrinks (rather than a fixed payment), your Payment column needs its own formula &mdash; for example, <code>=MAX(StartingBalance*MinPercent, Interest+StartingBalance*1%, FloorAmount)</code> &mdash; which is exactly the kind of formula that's easy to get subtly wrong in a spreadsheet.</p>
+<p>If you're modeling a minimum payment that recalculates as your balance shrinks (rather than a fixed payment), your Payment column needs its own formula &mdash; for example, <code>=MIN(B14+C14,MAX(40,C14+B14*1%))</code> for interest plus 1% of the balance with a $40 floor, the formula Chase publishes. Other issuers use different formulas and floors; the <a href="/guides/how-to-calculate-minimum-payment-formula/">minimum payment formula guide</a> lists them, so check your cardholder agreement.</p>
 
 <h2>When a spreadsheet is worth building anyway</h2>
 <p>A spreadsheet is genuinely useful if you want to model unusual scenarios &mdash; irregular extra payments on specific months, a rate that changes partway through, or a custom minimum payment formula matching your exact issuer. For a standard payoff projection, though, an online calculator gets you the same answer instantly, with charts and a payoff date already built in.</p>

@@ -11,13 +11,14 @@
 <li>Interest is added to every open card (APR &divide; 12).</li>
 <li>The minimum payment is paid on every open card.</li>
 <li>Everything left of your monthly budget goes to one target card: the <strong>smallest balance</strong> (snowball) or the <strong>highest APR</strong> (avalanche).</li>
-<li>When a card reaches zero, its old minimum &ldquo;rolls over&rdquo; to the next target, because your total monthly budget (all starting minimums + extra) stays the same.</li>
+<li>When a card reaches zero, its old minimum &ldquo;rolls over&rdquo; to the next target, because your total monthly budget (all starting minimums + extra) stays the same under the default setting.</li>
 </ol>
 <p>It reports total months, total interest, and the order and month each card is paid off.</p>
 <p>By default each card's minimum stays the same every month. Set <strong>Minimum payments</strong> to &ldquo;Shrink as each balance falls&rdquo; to model minimums the way your statement recalculates them: each card keeps the same share of its balance it has today (for example, $95 on $4,500 is 2.11%), never below the dollar floor you set. Your extra amount stays the same, and a paid-off card's last minimum still rolls to the next target.</p>
 
 <h2>Formula</h2>
-<div class="cmc-formula">Monthly Budget = sum of every card's starting minimum + Extra (stays fixed)<br>
+<div class="cmc-formula">Monthly Budget = sum of every card's starting minimum + Extra (default setting: the same every month)<br>
+With shrinking minimums: Monthly Budget = this month's recalculated minimums + last minimum of each paid-off card + Extra (falls as balances fall)<br>
 Each open card: Balance = Balance + Balance &times; (APR &divide; 12) &minus; Minimum<br>
 Target card(s): Balance = Balance &minus; (Budget &minus; minimums paid this month)<br>
 Snowball target = lowest balance &nbsp;|&nbsp; Avalanche target = highest APR (ties: the order you entered the cards)</div>

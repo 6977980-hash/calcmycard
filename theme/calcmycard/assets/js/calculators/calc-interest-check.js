@@ -4,7 +4,8 @@
  * APR the charge implies.
  *
  * Expected = average daily balance × (APR ÷ 365 or 360) × days in cycle
- * (simple daily interest). Implied APR = charge ÷ (balance × days) × 365.
+ * (simple daily interest). Implied APR = charge ÷ (balance × days) × 365
+ * (or 360, the same day count).
  */
 (function () {
 	'use strict';
@@ -65,7 +66,7 @@
 
 		var answer = root.querySelector( '#answer' );
 		if ( Math.abs( diff ) <= tolerance ) {
-			answer.innerHTML = '<span class="cmc-answer-label">Looks right</span><p>Your charge is within ' + F.currency( tolerance ) + ' of the ' + F.currency( expected ) + ' the daily-rate formula predicts. Small gaps usually come from daily compounding (which adds a little) and rounding.</p>';
+			answer.innerHTML = '<span class="cmc-answer-label">Close to the estimate</span><p>Your charge is within ' + F.currency( tolerance ) + ' of the ' + F.currency( expected ) + ' the daily-rate formula predicts. Small gaps usually come from daily compounding (which adds a little) and rounding. This is a comparison with an estimate, not proof that the charge is right: check the balance, APR and days against your statement, and ask your issuer if something looks off.</p>';
 		} else if ( diff > 0 ) {
 			answer.innerHTML = '<span class="cmc-answer-label">Higher than expected</span><p>You were charged ' + F.currency( diff ) + ' more than the formula predicts, which works out to about ' + F.percent( implied, 2 ) + ' APR. Common reasons:</p><ul>' +
 				'<li>Part of the balance is a cash advance or balance transfer at a higher APR.</li>' +

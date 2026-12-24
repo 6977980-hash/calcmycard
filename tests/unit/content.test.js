@@ -54,3 +54,68 @@ test( 'Minimum payment page answers for Chase, Discover, Citi and Capital One', 
 		assert.ok( read( f ).includes( 'rounded up to the next dollar' ), f );
 	}
 } );
+
+const contentFiles = () => [ 'articles', 'calculators', 'pages' ].flatMap( ( d ) =>
+	fs.readdirSync( path.join( THEME, 'content', d ) ).map( ( f ) => 'content/' + d + '/' + f ) );
+
+test( 'M8: About, Methodology and Editorial Policy give the same last review date', () => {
+	const iso = read( 'inc/helpers.php' ).match( /'last_review' => '([\d-]+)'/ )[1];
+	const date = new Date( iso + 'T00:00:00Z' ).toLocaleDateString( 'en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' } );
+	assert.ok( read( 'content/pages/about.html' ).includes( 'were last reviewed on <strong>' + date + '</strong>' ) );
+	assert.ok( read( 'content/pages/methodology.html' ).includes( '</a> on ' + date + '.</p>' ) );
+	assert.ok( read( 'content/pages/editorial-policy.html' ).includes( 'cited rules was on ' + date + '.' ) );
+	// About and the Editorial Policy live in the database, so the sync has to carry the change.
+	assert.ok( read( 'inc/page-sync.php' ).split( date ).length > 2 );
+} );
+
+test( 'N2: Regulation Z links open the section they name', () => {
+	let n = 0;
+	for ( const f of [ ...contentFiles(), 'inc/helpers.php' ] ) {
+		const src = read( f );
+		// CFPB now sends every section address to one general page.
+		assert.ok( ! src.includes( 'consumerfinance.gov/rules-policy/regulations/' ), f );
+		for ( const m of src.matchAll( /cfr\/text\/12\/1026\.(\d+)"[^>]*>Regulation Z &sect; 1026\.(\d+)/g ) ) {
+			assert.equal( m[1], m[2], f );
+			n++;
+		}
+	}
+	for ( const m of read( 'inc/helpers.php' ).matchAll( /'regz-1026-(\d+)'[\s\S]*?§ 1026\.(\d+)[\s\S]*?'url'\s*=> '([^']+)'/g ) ) {
+		assert.equal( m[1], m[2] );
+		assert.equal( m[3], 'https://www.law.cornell.edu/cfr/text/12/1026.' + m[1] );
+		n++;
+	}
+	assert.ok( n >= 20, 'checked ' + n + ' links' );
+} );
+
+test( 'H5 / M1 / M5 / L3: printed formulas and rows match the calculators', () => {
+	const snowball = read( 'content/calculators/debt-payoff-snowball-avalanche.html' );
+	assert.ok( ! snowball.includes( '(stays fixed)' ) && snowball.includes( 'With shrinking minimums: Monthly Budget' ) );
+	assert.ok( read( 'content/calculators/credit-card-interest-charge-checker.html' ).includes( '365 (most issuers) or 360' ) );
+	assert.ok( read( 'content/calculators/credit-utilization-calculator.html' ).includes( 'max(0, Total Balances' ) );
+	// Payment = interest + principal in every row of the example schedule.
+	const rows = [ ...read( 'content/calculators/credit-card-interest-calculator.html' ).matchAll( /<tr><td>\d+[^<]*<\/td><td>\$([\d.]+)<\/td><td>\$([\d.]+)<\/td><td>\$([\d.]+)<\/td>/g ) ];
+	assert.ok( rows.length >= 8 );
+	for ( const r of rows ) {
+		const [ paid, interest, principal ] = r.slice( 1 ).map( ( v ) => Math.round( v * 100 ) );
+		assert.equal( paid, interest + principal, r[0] );
+	}
+} );
+
+test( 'Excel guide: each formula gives the result printed next to it', () => {
+	const body = article( 'credit-card-interest-calculator-excel-template' );
+	const B = 5000, apr = 0.2499, P = 150, r = apr / 12;
+	const nper = -Math.log( 1 - B * r / P ) / Math.log( 1 + r );
+	const usd = ( v ) => '$' + v.toLocaleString( 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 } );
+	const expected = {
+		'=ROUND(B4*B5/12,2)': usd( Math.round( B * apr / 12 * 100 ) / 100 ),
+		'=ROUND(B4*B5/365*30,2)': usd( B * apr / 365 * 30 ),
+		'=ROUNDUP(NPER(B5/12,-B6,B4),0)': String( Math.ceil( nper ) ),
+		'=NPER(B5/12,-B6,B4)*B6-B4': usd( nper * P - B ),
+		'=PMT(B5/12,24,-B4)': usd( B * r / ( 1 - Math.pow( 1 + r, -24 ) ) ),
+	};
+	for ( const [ formula, result ] of Object.entries( expected ) ) {
+		assert.ok( body.includes( `<code>${ formula }</code></td><td>${ result }</td>` ), formula + ' should be ' + result );
+	}
+	const img = body.match( /<img src="\/wp-content\/themes\/calcmycard\/([^"]+)"[^>]*alt="[^"]{40,}"/ );
+	assert.ok( img && fs.existsSync( path.join( THEME, img[1] ) ) );
+} );
