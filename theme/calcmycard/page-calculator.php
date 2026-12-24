@@ -85,7 +85,7 @@ $related_guides = cmc_articles_related_to_calculator( $slug, 3 );
 		<div class="cmc-content-narrow">
 			<?php cmc_render_faqs( $calc['faqs'] ); ?>
 
-			<p class="cmc-disclaimer">This calculator provides estimates for educational purposes only and is not financial, tax, or legal advice. Most results use a simplified monthly-interest model (APR &divide; 12); your card issuer may use a daily periodic rate and average daily balance, plus its own fees and grace period rules, so your actual figures may differ &mdash; always confirm against your official statement.</p>
+			<p class="cmc-disclaimer">This calculator provides estimates for educational purposes only and is not financial, tax, or legal advice. <?php echo cmc_calc_disclaimer_detail( $calc['calc_id'] ); // phpcs:ignore -- fixed strings. ?></p>
 
 			<?php
 			if ( ! empty( $calc['sources'] ) ) {

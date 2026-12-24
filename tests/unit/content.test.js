@@ -27,6 +27,15 @@ test( 'A25-012: late fee guide gives the exact 2026 safe harbor', () => {
 test( 'A25-005 / A25-006: homepage FAQ and methodology match what the site does', () => {
 	assert.ok( ! read( 'front-page.php' ).includes( 'analytics and advertising' ) );
 	assert.ok( ! read( 'content/pages/methodology.html' ).includes( 'promotional deferred-interest structures' ) );
+	// The disclaimer under a tool never claims the monthly model for the tools
+	// whose method note says daily interest (or no interest at all).
+	const fn = read( 'inc/helpers.php' ).match( /function cmc_calc_disclaimer_detail[\s\S]*?\n}/ )[0];
+	const before = fn.slice( 0, fn.indexOf( 'monthly-interest model' ) );
+	for ( const id of [ 'utilization', 'interestcheck', 'biweekly', 'cashadvance', 'dpr' ] ) {
+		assert.ok( before.includes( `'${ id }'` ), id );
+	}
+	assert.ok( read( 'page-calculator.php' ).includes( "cmc_calc_disclaimer_detail( $calc['calc_id'] )" ) );
+	assert.ok( ! read( 'page-calculator.php' ).includes( 'monthly-interest model' ) );
 	// GA4 is on: every page that talks about analytics has to say so.
 	assert.ok( read( 'functions.php' ).includes( 'G-FVYH8DJVC5' ) );
 	for ( const f of [ 'front-page.php', 'inc/page-sync.php', 'content/pages/privacy-policy.html', 'content/pages/terms.html' ] ) {

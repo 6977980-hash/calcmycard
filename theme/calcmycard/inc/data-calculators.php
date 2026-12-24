@@ -92,7 +92,7 @@ function cmc_calculators() {
 				),
 				array(
 					'q' => 'What\'s the smallest payment that makes progress?',
-					'a' => 'Your payment has to be larger than one month\'s interest, estimated here as balance × (APR ÷ 12). On $5,000 at 22.99%, that\'s about $96 a month; anything above it starts reducing the balance, and the calculator tells you if your payment falls short.',
+					'a' => 'Your payment has to be larger than one month\'s interest, estimated here as balance × (APR ÷ 12), plus any new charges you add that month. With no new charges, $5,000 at 22.99% needs more than about $96 a month. With $50 of new charges each month, it needs more than about $147. The calculator tells you if your payment falls short.',
 				),
 				array(
 					'q' => 'Does paying more than the minimum really make a big difference?',
@@ -240,7 +240,7 @@ function cmc_calculators() {
 				),
 				array(
 					'q' => 'What happens when a card is paid off?',
-					'a' => 'Its old minimum payment rolls over to the next target card. The calculator keeps your total monthly budget (all starting minimums plus your extra amount) the same every month, so each paid-off card speeds up the next one — the standard way both methods work.',
+					'a' => 'Its old minimum payment rolls over to the next target card, so each paid-off card speeds up the next one. With the default fixed minimums, your total monthly budget (all starting minimums plus your extra amount) stays the same every month. If you choose shrinking minimums, the budget falls as balances fall, but your extra amount and each paid-off card\'s last minimum still go to the next target.',
 				),
 				array(
 					'q' => 'Should I close cards after paying them off?',
