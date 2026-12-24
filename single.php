@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 get_header();
 ?>
-<div class="cmc-container cmc-content-narrow" style="padding: 30px 0 60px;">
+<div class="cmc-container cmc-content-narrow" style="padding-block: 30px 60px;">
 	<?php
 	while ( have_posts() ) :
 		the_post();

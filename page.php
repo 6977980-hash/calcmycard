@@ -9,7 +9,7 @@ get_header();
 		<?php cmc_render_breadcrumbs(); ?>
 	</div>
 </div>
-<div class="cmc-container cmc-content-narrow" style="padding: 20px 0 60px;">
+<div class="cmc-container cmc-content-narrow" style="padding-block: 20px 60px;">
 	<?php
 	while ( have_posts() ) :
 		the_post();

@@ -22,7 +22,7 @@ if ( ! $calc ) {
 	while ( have_posts() ) :
 		the_post();
 		?>
-		<div class="cmc-container cmc-content-narrow" style="padding:40px 0;">
+		<div class="cmc-container cmc-content-narrow" style="padding-block:40px;">
 			<?php the_content(); ?>
 		</div>
 		<?php
