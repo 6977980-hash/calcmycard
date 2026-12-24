@@ -66,14 +66,10 @@
 			root.querySelector( '#stat-postpromo-interest' ).textContent = '$0.00';
 			answer.innerHTML = '<span class="cmc-answer-label">You\'re on track</span><p>At ' + F.currency( plannedPayment ) + '/month, you\'ll pay off the full balance before the promotional period ends — no interest at all, as long as the offer isn\'t a deferred-interest promotion (check your card\'s terms).</p>';
 		} else {
-			// If the planned payment can't cover post-promo interest, assume the
-			// smallest payment that still makes progress, and say so in the label.
-			var minAfter = remainder * F.monthlyRate( goToApr ) + 1;
-			var afterPayment = Math.max( plannedPayment, minAfter );
-			var afterResult = F.amortize( { balance: remainder, apr: goToApr, payment: afterPayment } );
-			root.querySelector( '#stat-postpromo-interest' ).textContent = afterResult.neverPaysOff ? ( afterResult.capped ? 'More than 50 years to pay off' : 'Payment too low' ) :
-				F.currency( afterResult.totalInterest ) + ( afterPayment > plannedPayment ? ' (at ' + F.currency( afterPayment ) + '/mo)' : '' );
-			answer.innerHTML = '<span class="cmc-answer-label">You\'ll fall short</span><p>At ' + F.currency( plannedPayment ) + '/month you\'ll still owe about ' + F.currency( remainder ) + ' when the promo ends. That remainder starts accruing interest at ' + F.percent( goToApr ) + ' — increase your payment to at least ' + F.currency( required ) + '/month to avoid this entirely.</p>';
+			var afterResult = F.amortize( { balance: remainder, apr: goToApr, payment: plannedPayment } );
+			root.querySelector( '#stat-postpromo-interest' ).textContent = afterResult.neverPaysOff ? ( afterResult.capped ? 'More than 50 years to pay off' : 'Never paid off at ' + F.currency( plannedPayment ) + '/mo' ) :
+				F.currency( afterResult.totalInterest );
+			answer.innerHTML = '<span class="cmc-answer-label">You\'ll fall short</span><p>At ' + F.currency( plannedPayment ) + '/month you\'ll still owe about ' + F.currency( remainder ) + ' when the promo ends. That remainder starts accruing interest at ' + F.percent( goToApr ) + '.' + UI.tooLowNote( remainder, goToApr, plannedPayment, afterResult ) + ' To avoid this entirely, pay at least ' + F.currency( required ) + '/month from the start.</p>';
 		}
 	}
 

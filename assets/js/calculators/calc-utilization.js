@@ -30,8 +30,7 @@
 	// the row's index (e.g. uname-3, ubal-3), so rebuild exactly those rows, keeping
 	// their indexes, instead of the default list.
 	function rowsFromUrl( fallback, blank ) {
-		var params;
-		try { params = new URLSearchParams( window.location.search ); } catch ( e ) { params = null; }
+		var params = UI.urlParams;
 		var re = /^(?:uname|ubal|ulimit)-(\d+)$/;
 		var seen = {};
 		if ( params ) {

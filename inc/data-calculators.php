@@ -520,7 +520,7 @@ function cmc_calculators() {
 				),
 				array(
 					'q' => 'Why does the calculator assume a specific transfer payment?',
-					'a' => 'To compare fairly, it assumes you pay (balance + fee) ÷ promo months, which clears the balance just as the promo ends. If you can\'t afford that payment, use the Balance Transfer Calculator to test a lower one.',
+					'a' => 'To compare fairly, it uses the payment that clears the balance and fee just as the promo ends. At a 0% promo APR that is (balance + fee) ÷ promo months; a higher promo APR adds its interest. If you can\'t afford that payment, use the Balance Transfer Calculator to test a lower one.',
 				),
 				array(
 					'q' => 'Can I pay off a consolidation loan early?',

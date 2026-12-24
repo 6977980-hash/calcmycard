@@ -101,14 +101,12 @@
 
 		// Missed: the remainder plus all deferred interest now accrues at the APR.
 		var owed = left + accrued;
-		var minAfter = owed * r + 1;
-		var afterPayment = Math.max( payment, minAfter );
-		var after = F.amortize( { balance: owed, apr: apr, payment: afterPayment } );
+		var after = F.amortize( { balance: owed, apr: apr, payment: payment } );
 		root.querySelector( '#stat-left' ).textContent = F.currency( left );
 		root.querySelector( '#stat-deferred' ).textContent = F.currency( accrued );
-		root.querySelector( '#stat-total' ).textContent = after.neverPaysOff ? ( after.capped ? 'More than 50 years to pay off' : 'Payment too low' ) :
-			F.currency( accrued + after.totalInterest ) + ( afterPayment > payment ? ' (at ' + F.currency( afterPayment ) + '/mo after)' : '' );
-		answer.innerHTML = '<span class="cmc-answer-label">You\'d miss the deadline</span><p>At ' + F.currency( payment ) + '/month you\'d still owe ' + F.currency( left ) + ' when the promotion ends, so about ' + F.currency( accrued ) + ' of deferred interest would be added at once, for a new balance of ' + F.currency( owed ) + ' at ' + F.percent( apr ) + '. Paying ' + F.currency( required ) + '/month avoids all of it' +
+		root.querySelector( '#stat-total' ).textContent = after.neverPaysOff ? ( after.capped ? 'More than 50 years to pay off' : 'Never paid off at ' + F.currency( payment ) + '/mo' ) :
+			F.currency( accrued + after.totalInterest );
+		answer.innerHTML = '<span class="cmc-answer-label">You\'d miss the deadline</span><p>At ' + F.currency( payment ) + '/month you\'d still owe ' + F.currency( left ) + ' when the promotion ends, so about ' + F.currency( accrued ) + ' of deferred interest would be added at once, for a new balance of ' + F.currency( owed ) + ' at ' + F.percent( apr ) + '.' + UI.tooLowNote( owed, apr, payment, after ) + ' Paying ' + F.currency( required ) + '/month avoids all of it' +
 			( cushion ? ', and ' + F.currency( cushion ) + '/month finishes a month early, which leaves room for a late-posting payment.' : '.' ) + '</p>';
 	}
 
