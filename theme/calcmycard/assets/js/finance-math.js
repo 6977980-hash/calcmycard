@@ -136,6 +136,9 @@
 	 * Estimate a typical issuer minimum payment.
 	 * method: 'percent' -> percent * balance (floor applied)
 	 *         'percent_plus_interest' -> max(percent*balance, interestThisMonth + 1% principal) with floor
+	 * roundPercentPart: the "+ 1% of balance" part is rounded to the nearest
+	 * dollar (Citi). roundUpToDollar: the whole minimum is rounded up to the
+	 * next dollar (Discover).
 	 */
 	function estimateMinimumPayment( opts ) {
 		var balance = Math.max( 0, Number( opts.balance ) || 0 );
@@ -159,10 +162,17 @@
 			var interest = balance * monthlyRate( apr );
 			var principalPct = opts.interestPlusPercent != null ? Number( opts.interestPlusPercent ) : 1;
 			var principalFixed = opts.interestPlusFixed != null ? Number( opts.interestPlusFixed ) : 0;
-			result = Math.max( flatPercent, interest + balance * ( principalPct / 100 ) + principalFixed );
+			var principalPart = balance * ( principalPct / 100 );
+			if ( opts.roundPercentPart ) {
+				principalPart = Math.round( principalPart );
+			}
+			result = Math.max( flatPercent, interest + principalPart + principalFixed );
 		}
 
 		result = Math.max( result, floor );
+		if ( opts.roundUpToDollar ) {
+			result = Math.ceil( result - 1e-9 );
+		}
 		return Math.min( result, balance + balance * monthlyRate( apr ) ); // never exceed payoff amount
 	}
 
@@ -188,6 +198,7 @@
 				balance: balance, apr: apr,
 				percent: opts.percent, floor: opts.floor, method: opts.method,
 				interestPlusPercent: opts.interestPlusPercent, interestPlusFixed: opts.interestPlusFixed,
+				roundPercentPart: opts.roundPercentPart, roundUpToDollar: opts.roundUpToDollar,
 			} );
 			var payment = Math.min( minPay, balance + interest );
 			var principal = payment - interest;

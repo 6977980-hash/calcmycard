@@ -142,14 +142,14 @@ test( 'extra payment: page example $5,000 at 22.99%, $150 + $50', async () => {
 
 test( 'FIX-006: Discover share link uses the $20 + interest formula', async () => {
 	const page = await open( 'minpayment', 'balance=3500&apr=23.99&issuer=discover&method=percent_plus_interest&percent=2&floor=35' );
-	assert.equal( await text( page, '#stat-min' ), '$89.97' );
-	assert.equal( await text( page, '#stat-months' ), '13 years, 10 months' );
-	assert.equal( await text( page, '#stat-interest' ), '$6,107.78' );
+	assert.equal( await text( page, '#stat-min' ), '$90.00' );
+	assert.equal( await text( page, '#stat-months' ), '13 years, 7 months' );
+	assert.equal( await text( page, '#stat-interest' ), '$5,966.83' );
 	// Same numbers as picking Discover by hand.
 	const byHand = await open( 'minpayment', 'balance=3500&apr=23.99' );
 	await byHand.selectOption( '#issuer', 'discover' );
 	await byHand.waitForTimeout( 250 );
-	assert.equal( await text( byHand, '#stat-min' ), '$89.97' );
+	assert.equal( await text( byHand, '#stat-min' ), '$90.00' );
 	await page.close();
 	await byHand.close();
 } );

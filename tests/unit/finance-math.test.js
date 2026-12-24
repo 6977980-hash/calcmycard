@@ -72,18 +72,18 @@ test( 'payoff page goal-payment table (22.99% APR)', () => {
 
 const ISSUERS = {
 	chase:      { method: 'percent_plus_interest', percent: 0, floor: 40, interestPlusPercent: 1, interestPlusFixed: 0 },
-	citi:       { method: 'percent_plus_interest', percent: 0, floor: 41, interestPlusPercent: 1, interestPlusFixed: 0 },
-	discover:   { method: 'percent_plus_interest', percent: 2, floor: 35, interestPlusPercent: 0, interestPlusFixed: 20 },
+	citi:       { method: 'percent_plus_interest', percent: 0, floor: 41, interestPlusPercent: 1, interestPlusFixed: 0, roundPercentPart: true },
+	discover:   { method: 'percent_plus_interest', percent: 2, floor: 35, interestPlusPercent: 0, interestPlusFixed: 20, roundUpToDollar: true },
 	capitalone: { method: 'percent_plus_interest', percent: 0, floor: 25, interestPlusPercent: 1, interestPlusFixed: 0 },
 	amex:       { method: 'percent_plus_interest', percent: 2, floor: 40, interestPlusPercent: 1, interestPlusFixed: 0 },
 };
 
 test( 'minimum payment page: first minimum by issuer at 23.99%', () => {
 	const table = {
-		1000:  [ 40.00, 41.00, 39.99, 29.99, 40.00 ],
-		2500:  [ 74.98, 74.98, 69.98, 74.98, 74.98 ],
-		5000:  [ 149.96, 149.96, 119.96, 149.96, 149.96 ],
-		10000: [ 299.92, 299.92, 219.92, 299.92, 299.92 ],
+		1000:  [ 40.00, 41.00, 40.00, 29.99, 40.00 ],
+		2500:  [ 74.98, 74.98, 70.00, 74.98, 74.98 ],
+		5000:  [ 149.96, 149.96, 120.00, 149.96, 149.96 ],
+		10000: [ 299.92, 299.92, 220.00, 299.92, 299.92 ],
 	};
 	const order = [ 'chase', 'citi', 'discover', 'capitalone', 'amex' ];
 	for ( const [ b, mins ] of Object.entries( table ) ) {
@@ -102,16 +102,16 @@ test( 'minimum payment page: Chase-style minimum-only payoff at 23.99%', () => {
 		near( r.totalInterest, interest, 1, '$' + b );
 	}
 	const disc = F.simulateMinimumOnly( Object.assign( { balance: 10000, apr: 23.99 }, ISSUERS.discover ) );
-	near( disc.months / 12, 41, 1, 'Discover $10,000 years' );
-	assert.ok( disc.totalInterest > 50000 );
+	assert.equal( disc.months, 480 );
+	near( disc.totalInterest, 48848, 1, 'Discover $10,000 interest' );
 } );
 
 test( 'FIX-006 fixture: Discover formula on $3,500 at 23.99%', () => {
 	const opts = Object.assign( { balance: 3500, apr: 23.99 }, ISSUERS.discover );
-	assert.equal( cents( F.estimateMinimumPayment( opts ) ), 89.97 );
+	assert.equal( cents( F.estimateMinimumPayment( opts ) ), 90 );
 	const r = F.simulateMinimumOnly( opts );
-	assert.equal( r.months, 166 );
-	assert.equal( cents( r.totalInterest ), 6107.78 );
+	assert.equal( r.months, 163 );
+	assert.equal( cents( r.totalInterest ), 5966.83 );
 } );
 
 test( 'FIX-009: payment equal to interest is "never", not capped', () => {
@@ -270,4 +270,52 @@ test( 'A25-004: pay-in-full guide table, $4,000 at 22% minimum-only', () => {
 	assert.equal( flat.capped, true );
 	assert.equal( Math.round( flat.schedule[ 599 ].balance ), 1470 );
 	assert.ok( flat.totalInterest > 27800 && flat.totalInterest < 27900 );
+} );
+
+test( 'M3 / N1: Citi and Discover rounding on decimal balances, and the final payment cap', () => {
+	const min = ( balance, k ) => F.estimateMinimumPayment( Object.assign( { balance, apr: 23.99 }, ISSUERS[ k ] ) );
+	// $4,560.70: interest $91.176; Citi's 1% part is $45.607, so $46.
+	assert.equal( cents( min( 4560.70, 'citi' ) ), 137.18 );
+	// Discover: $20 + $91.176 = $111.176, up to $112.
+	assert.equal( min( 4560.70, 'discover' ), 112 );
+	assert.equal( min( 1000, 'discover' ), 40 );
+	// Rounding never asks for more than balance + interest.
+	near( min( 30.25, 'discover' ), 30.25 * ( 1 + 0.2399 / 12 ), 1e-9 );
+	for ( const k of Object.keys( ISSUERS ) ) {
+		const r = F.simulateMinimumOnly( Object.assign( { balance: 1234.56, apr: 23.99 }, ISSUERS[ k ] ) );
+		const last = r.schedule[ r.schedule.length - 1 ];
+		assert.equal( last.balance, 0, k );
+		near( r.totalPaid, 1234.56 + r.totalInterest, 1e-6, k );
+	}
+} );
+
+test( 'N1: study CSV and page match a separate month-by-month calculation', () => {
+	const read = ( f ) => require( 'node:fs' ).readFileSync( require( 'node:path' ).join( __dirname, '..', '..', 'theme', 'calcmycard', f ), 'utf8' );
+	const rules = {
+		'Chase': ( b, i ) => Math.max( 40, b * 0.01 + i ),
+		'Citi': ( b, i ) => Math.max( 41, Math.round( b * 0.01 ) + i ),
+		'Capital One': ( b, i ) => Math.max( 25, b * 0.01 + i ),
+		'Discover': ( b, i ) => Math.ceil( Math.max( 35, b * 0.02, 20 + i ) - 1e-9 ),
+		'American Express': ( b, i ) => Math.max( 40, b * 0.02, b * 0.01 + i ),
+	};
+	const page = read( 'content/articles/credit-card-minimum-payment-study-2026.html' );
+	const rows = read( 'assets/downloads/minimum-payment-study-2026.csv' ).split( '\n' ).filter( ( l ) => l[0] === '"' );
+	assert.equal( rows.length, 20 );
+	for ( const row of rows ) {
+		const c = row.split( ',' );
+		const name = c[0].replace( /"/g, '' );
+		let b = Number( c[1] ), months = 0, total = 0, first = null;
+		while ( b > 0.005 ) {
+			const i = b * 0.2215 / 12;
+			const p = Math.min( rules[ name ]( b, i ), b + i );
+			first = first === null ? p : first;
+			b += i - p;
+			total += i;
+			months++;
+		}
+		assert.equal( cents( first ), Number( c[3] ), row );
+		assert.equal( months, Number( c[4] ), row );
+		near( total, Number( c[5] ), 0.006, row );
+		assert.ok( page.includes( '$' + Math.round( total ).toLocaleString( 'en-US' ) + '</td>' ), 'page shows ' + row );
+	}
 } );

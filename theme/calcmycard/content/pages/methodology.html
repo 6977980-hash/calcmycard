@@ -18,9 +18,9 @@
 <p>Estimates this month's minimum, then simulates paying only the minimum every month, with the minimum recalculated on each new balance. It supports two formula types: a flat percentage of the balance, or interest plus a percentage of the balance (whichever of that and a flat percentage is higher), both with a dollar floor. Five issuer presets fill in each issuer's standard formula from its published cardmember agreement:</p>
 <ul>
 <li>Chase: the greater of $40, or 1% of the balance plus interest.</li>
-<li>Citi: the greater of $41, or 1% of the balance plus interest.</li>
+<li>Citi: the greater of $41, or 1% of the balance (rounded to the nearest dollar) plus interest.</li>
 <li>Capital One: the greater of $25, or 1% of the balance plus interest.</li>
-<li>Discover: the greatest of $35, 2% of the balance, or $20 plus interest.</li>
+<li>Discover: the greatest of $35, 2% of the balance, or $20 plus interest, rounded up to the next dollar.</li>
 <li>American Express: the greatest of $40, 2% of the balance, or interest plus 1% of the balance.</li>
 </ul>
 <p>Late fees and past-due amounts are left out. Links to each agreement are in the issuer table on the calculator page; individual cards can use a different formula. The calculator also runs this month's minimum as a fixed payment through the monthly model, to show the time and interest if you keep paying that amount instead of letting it shrink.</p>
@@ -65,16 +65,16 @@
 <p>Variable card APRs are the prime rate plus a fixed margin, and the prime rate moves with the federal funds target, so the card's APR moves by the same amount as the Fed change. The calculator runs the monthly model at the old and new APR with the same payment and shows the difference. Fixed-rate cards don't move with the Fed.</p>
 
 <h2 id="how-we-test">How we test the calculators</h2>
-<p>An automated test suite loads each calculator's live code in a real browser, enters inputs, and checks the displayed results against hand-worked examples and a separate reference implementation of these formulas. It covers all 16 calculators with 166 test cases, including edge cases such as $0 balances, 0% and 100% APR, payments equal to or below the monthly interest, minimum-payment floors, 0% promos and fees, equal APRs or balances, and $0 credit limits. It also fails if a result shows "NaN" or "Infinity." Last full run: December 24, 2026 (166 of 166 passed). The suite runs automatically before every update to the site goes live, and a separate daily check of the live site confirms every page is reachable, indexable and listed in the sitemap.</p>
-<p>What the 166 test cases check:</p>
+<p>An automated test suite loads each calculator's live code in a real browser, enters inputs, and checks the displayed results against hand-worked examples and a separate reference implementation of these formulas. It covers all 16 calculators with 169 test cases, including edge cases such as $0 balances, 0% and 100% APR, payments equal to or below the monthly interest, minimum-payment floors, 0% promos and fees, equal APRs or balances, and $0 credit limits. It also fails if a result shows "NaN" or "Infinity." Last full run: December 24, 2026 (169 of 169 passed). The suite runs automatically before every update to the site goes live, and a separate daily check of the live site confirms every page is reachable, indexable and listed in the sitemap.</p>
+<p>What the 169 test cases check:</p>
 <ul>
-<li><strong>Shared formulas (18 cases):</strong> the monthly payoff math, minimum payment formulas and multi-card payoff order against the worked examples printed on our pages and against an independent month-by-month reference over a grid of balances, APRs and payments.</li>
+<li><strong>Shared formulas (20 cases):</strong> the monthly payoff math, minimum payment formulas and multi-card payoff order against the worked examples printed on our pages and against an independent month-by-month reference over a grid of balances, APRs and payments.</li>
 <li><strong>Every calculator loads and shares correctly (34 cases):</strong> each of the 16 calculators shows results with its default inputs and no browser errors, and its "Copy link" link reopens with exactly the same results, in both the current and the older link format.</li>
 <li><strong>Bad inputs are rejected (31 cases):</strong> negative amounts or rates, and APRs over 100%, show an error instead of a result.</li>
 <li><strong>Extreme inputs (16 cases):</strong> $0, $1, 0%, 100% and decimal values never produce "NaN" or a broken result.</li>
 <li><strong>Page examples and edge cases (36 cases):</strong> the worked examples on calculator pages, issuer minimum formulas such as Discover's, payments that never clear the balance, payoffs over 50 years, deferred interest waived or charged, balance transfer fees, accessible result announcements and chart text alternatives.</li>
 <li><strong>Layout (18 cases):</strong> no calculator shifts the page as it loads, at desktop, tablet and phone widths, and links in lists, menus, breadcrumbs and the footer are at least 24 pixels tall so they are easy to tap.</li>
-<li><strong>Links, facts, page structure privacy and security (13 cases):</strong> every internal link points to a real page, every cited source exists, key facts we corrected stay correct (for example the Regulation Z &sect; 1026.54 grace period rule and the 2026 late fee limits), headings never skip a level, the Terms of Use page is published and linked, share-link inputs are kept out of analytics, and the old XML-RPC interface stays switched off.</li>
+<li><strong>Links, facts, page structure privacy and security (14 cases):</strong> every internal link points to a real page, every cited source exists, key facts we corrected stay correct (for example the Regulation Z &sect; 1026.54 grace period rule and the 2026 late fee limits), headings never skip a level, the Terms of Use page is published and linked, share-link inputs are kept out of analytics, and the old XML-RPC interface stays switched off.</li>
 </ul>
 <p>The suite is written and run by CalcMyCard; it is not an outside audit. See the <a href="/about/">About</a> page for what each run found and fixed.</p>
 
