@@ -160,7 +160,7 @@ function cmc_calculators() {
 				),
 				array(
 					'q' => 'How do Chase, Citi, and Discover calculate the minimum payment?',
-					'a' => 'Chase uses the greater of $40 or 1% of the balance plus interest and late fees. Citi uses the greater of $41 or 1% of the balance plus billed interest. Discover uses the greatest of $35, 2% of the balance, or $20 plus interest and late fees. Formulas can vary by card, so your cardmember agreement is the final word.',
+					'a' => 'Chase uses the greater of $40 or 1% of the balance plus interest and late fees. Citi uses the greater of $41 or 1% of the balance (rounded to the nearest dollar) plus billed interest. Discover uses the greatest of $35, 2% of the balance, or $20 plus interest and late fees, rounded up to the next dollar. Formulas can vary by card, so your cardmember agreement is the final word.',
 				),
 				array(
 					'q' => 'Does this calculator match my issuer\'s formula?',

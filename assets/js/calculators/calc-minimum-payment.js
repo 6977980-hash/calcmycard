@@ -15,12 +15,12 @@
 	// Keep in sync with the issuer table in content/calculators/minimum-payment-calculator.html.
 	var ISSUERS = {
 		chase:      { label: 'Chase',            method: 'percent_plus_interest', percent: 0, floor: 40, plusPercent: 1, plusFixed: 0 },
-		citi:       { label: 'Citi',             method: 'percent_plus_interest', percent: 0, floor: 41, plusPercent: 1, plusFixed: 0 },
+		citi:       { label: 'Citi',             method: 'percent_plus_interest', percent: 0, floor: 41, plusPercent: 1, plusFixed: 0, roundPercent: true },
 		capitalone: { label: 'Capital One',      method: 'percent_plus_interest', percent: 0, floor: 25, plusPercent: 1, plusFixed: 0 },
-		discover:   { label: 'Discover',         method: 'percent_plus_interest', percent: 2, floor: 35, plusPercent: 0, plusFixed: 20 },
+		discover:   { label: 'Discover',         method: 'percent_plus_interest', percent: 2, floor: 35, plusPercent: 0, plusFixed: 20, roundUp: true },
 		amex:       { label: 'American Express', method: 'percent_plus_interest', percent: 2, floor: 40, plusPercent: 1, plusFixed: 0 },
 	};
-	var plusPercent = 1, plusFixed = 0;
+	var plusPercent = 1, plusFixed = 0, roundPercent = false, roundUp = false;
 
 	root.innerHTML =
 		UI.formGrid( [
@@ -57,11 +57,14 @@
 		'</div>';
 
 	// The "interest + X" part of the formula (1% of balance, or Discover's
-	// $20) isn't a visible field, so it always follows the issuer field.
+	// $20) and the issuer's rounding (Citi, Discover) aren't visible fields,
+	// so they always follow the issuer field.
 	function syncIssuerFormula() {
 		var preset = ISSUERS[ root.querySelector( '#issuer' ).value ];
 		plusPercent = preset ? preset.plusPercent : 1;
 		plusFixed = preset ? preset.plusFixed : 0;
+		roundPercent = !! ( preset && preset.roundPercent );
+		roundUp = !! ( preset && preset.roundUp );
 		return preset;
 	}
 
@@ -84,8 +87,7 @@
 		// Editing the formula by hand means it's no longer the issuer's.
 		root.querySelector( '#' + id ).addEventListener( 'input', function () {
 			root.querySelector( '#issuer' ).value = 'custom';
-			plusPercent = 1;
-			plusFixed = 0;
+			syncIssuerFormula();
 		} );
 	} );
 
@@ -110,10 +112,11 @@
 		err.style.display = 'none';
 		UI.toggleResults( root, true );
 
-		var minPay = F.estimateMinimumPayment( { balance: balance, apr: apr, percent: percent, floor: floor, method: method, interestPlusPercent: plusPercent, interestPlusFixed: plusFixed } );
+		var formula = { balance: balance, apr: apr, percent: percent, floor: floor, method: method, interestPlusPercent: plusPercent, interestPlusFixed: plusFixed, roundPercentPart: roundPercent, roundUpToDollar: roundUp };
+		var minPay = F.estimateMinimumPayment( formula );
 		root.querySelector( '#stat-min' ).textContent = F.currency( minPay );
 
-		var sim = F.simulateMinimumOnly( { balance: balance, apr: apr, percent: percent, floor: floor, method: method, interestPlusPercent: plusPercent, interestPlusFixed: plusFixed } );
+		var sim = F.simulateMinimumOnly( formula );
 
 		if ( sim.neverPaysOff ) {
 			root.querySelector( '#stat-months' ).textContent = sim.capped ? 'More than 50 years' : 'Never at this rate';
