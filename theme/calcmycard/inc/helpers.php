@@ -157,8 +157,8 @@ function cmc_site_author() {
  */
 function cmc_qa_status() {
 	return array(
-		'cases'    => 157,
-		'last_run' => '2026-10-25',
+		'cases'    => 166,
+		'last_run' => '2026-12-24',
 		// Calculators not covered by the automated suite (none since
 		// Oct 16, 2026: all 16 are).
 		'not_in_suite' => array(),

@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CMC_THEME_VERSION', '1.0.41' );
+define( 'CMC_THEME_VERSION', '1.0.42' );
 define( 'CMC_THEME_DIR', get_template_directory() );
 define( 'CMC_THEME_URI', get_template_directory_uri() );
 
@@ -171,14 +171,48 @@ gtag('js', new Date());
 	location.search.replace(/^\?/, '').split('&').forEach(function (p) {
 		if (/^(utm_[a-z_]+|gclid|gbraid|wbraid)=/i.test(p)) { keep.push(p); }
 	});
-	gtag('config', '<?php echo $id; // phpcs:ignore -- escaped above. ?>', {
+	var config = {
 		page_location: location.origin + location.pathname + (keep.length ? '?' + keep.join('&') : '')
-	});
+	};
+	// Coming from one of our own pages: report which page, never its query,
+	// which can hold a share link's numbers.
+	if (document.referrer.indexOf(location.origin + '/') === 0) {
+		config.page_referrer = document.referrer.split(/[?#]/)[0];
+	}
+	gtag('config', '<?php echo $id; // phpcs:ignore -- escaped above. ?>', config);
 })();
 </script>
 	<?php
 }
 add_action( 'wp_head', 'cmc_google_analytics', 2 );
+
+/**
+ * Share links made before Dec 24, 2026 carry the calculator inputs in the
+ * query ("?balance=5000"). Move them after "#" before anything else runs,
+ * so the next page's referrer (and analytics) never contains them. Ad and
+ * campaign tags, embeds and WordPress previews stay where they are.
+ */
+function cmc_clean_share_link_url() {
+	if ( ! cmc_get_calculator_for_current_page() ) {
+		return;
+	}
+	?>
+<script id="cmc-clean-share-link">
+(function () {
+	if (!location.search || !history.replaceState) { return; }
+	var keep = [], move = [];
+	location.search.slice(1).split('&').forEach(function (p) {
+		if (!p) { return; }
+		(/^(utm_[a-z_]+|gclid|gbraid|wbraid|msclkid|fbclid|embed|p|page_id|preview[a-z_]*)(=|$)/i.test(p) ? keep : move).push(p);
+	});
+	if (move.length) {
+		history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : '') + '#' + move.join('&'));
+	}
+})();
+</script>
+	<?php
+}
+add_action( 'wp_head', 'cmc_clean_share_link_url', 1 );
 
 /**
  * Hide WordPress core's built-in "Tools > Import" screen from the admin

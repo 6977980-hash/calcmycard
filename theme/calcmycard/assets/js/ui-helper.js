@@ -17,10 +17,28 @@
 	 * type: 'number' (default), 'select' (needs options: [{value,label}])
 	 */
 	// Values passed in the page URL (from a "Copy link to these results"
-	// link) prefill the matching fields.
-	var urlParams = ( function () {
-		try { return new URLSearchParams( global.location.search ); } catch ( e ) { return null; }
-	}() );
+	// link) prefill the matching fields. Links carry them after "#", which
+	// browsers never send to the server; links made before Dec 24, 2026 used
+	// "?", and those still work.
+	function readUrlParams() {
+		try {
+			var params = new URLSearchParams( global.location.search );
+			var hash = global.location.hash.replace( /^#/, '' );
+			if ( hash.indexOf( '=' ) !== -1 ) {
+				new URLSearchParams( hash ).forEach( function ( value, key ) { params.set( key, value ); } );
+			}
+			return params;
+		} catch ( e ) { return null; }
+	}
+	var urlParams = readUrlParams();
+
+	// Opening another shared link to the same calculator in this tab only
+	// changes the part after "#", so reload to fill in its values.
+	global.addEventListener( 'hashchange', function () {
+		if ( global.location.hash.indexOf( '=' ) !== -1 && document.querySelector( '.cmc-calculator' ) ) {
+			global.location.reload();
+		}
+	} );
 
 	function field( f ) {
 		var type = f.type || 'number';
@@ -113,6 +131,24 @@
 		if ( results ) {
 			results.style.display = visible ? '' : 'none';
 		}
+	}
+
+	/**
+	 * For a balance left after a promo: when the planned payment never pays
+	 * it down, say so, then show a separate, clearly labelled scenario at $1
+	 * more than the first month's interest. Empty when the payment works.
+	 */
+	function tooLowNote( balance, apr, payment, result ) {
+		var F = global.CMCFinance;
+		if ( ! result.neverPaysOff || result.capped ) {
+			return '';
+		}
+		var interest = balance * F.monthlyRate( apr );
+		var higher = Math.ceil( ( interest + 1 ) * 100 - 1e-9 ) / 100;
+		var plan = F.amortize( { balance: balance, apr: apr, payment: higher } );
+		return ' Interest would be about ' + F.currency( interest ) + ' a month, so at ' + F.currency( payment ) + '/month the balance would never go down. <strong>With a higher payment instead:</strong> ' +
+			F.currency( higher ) + '/month after the promo ' + ( plan.neverPaysOff ? 'would still take more than 50 years to clear it.' :
+			'would clear it in ' + F.monthsToYearsMonths( plan.months ) + ', with ' + F.currency( plan.totalInterest ) + ' of further interest.' );
 	}
 
 	function debounce( fn, wait ) {
@@ -239,7 +275,8 @@
 
 	/**
 	 * "Copy link to these results" under every calculator: the link carries
-	 * the current inputs, and field() reads them back on load.
+	 * the current inputs after "#", so they stay out of server requests, and
+	 * field() reads them back on load.
 	 */
 	function addShareBars() {
 		document.querySelectorAll( '.cmc-calculator' ).forEach( function ( root ) {
@@ -257,7 +294,7 @@
 						params.set( el.id, el.value );
 					}
 				} );
-				var url = global.location.origin + global.location.pathname + '?' + params.toString();
+				var url = global.location.origin + global.location.pathname + '#' + params.toString();
 				var msg = bar.querySelector( '.cmc-share-msg' );
 				var done = function () { msg.textContent = ' Link copied'; };
 				if ( navigator.clipboard && navigator.clipboard.writeText ) {
@@ -272,6 +309,8 @@
 	global.addEventListener( 'load', addShareBars );
 
 	global.CMCUI = {
+		urlParams: urlParams,
+		tooLowNote: tooLowNote,
 		tableActions: tableActions,
 		esc: esc,
 		field: field,
