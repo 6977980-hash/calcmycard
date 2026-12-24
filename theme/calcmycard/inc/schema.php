@@ -5,7 +5,7 @@
  *   Every page ....... Organization (#organization) + WebSite (#website)
  *   Calculator pages . WebPage + FAQPage (#webpage), WebApplication
  *                      (#calculator), BreadcrumbList (#breadcrumb)
- *   Homepage ......... WebPage + FAQPage (#webpage)
+ *   Homepage ......... WebPage (#webpage), FAQPage (#faq)
  *   Guide pages ...... WebPage (#webpage), Article (#article),
  *                      BreadcrumbList (#breadcrumb)
  *   Other pages ...... WebPage (#webpage), BreadcrumbList (#breadcrumb)
@@ -366,10 +366,18 @@ function cmc_build_schema_graph( $minimal = false ) {
 			$page['datePublished'] = get_the_date( 'c', $post_id );
 			$page['dateModified']  = get_the_modified_date( 'c', $post_id );
 		}
-		// Same FAQ list as the visible one in front-page.php.
-		$page['@type']      = array( 'WebPage', 'FAQPage' );
-		$page['mainEntity'] = cmc_schema_faq_questions( cmc_home_faqs() );
 		$graph[] = $page;
+		// Same FAQ list as the visible one in front-page.php. Its own node:
+		// Rank Math types the homepage #webpage node as CollectionPage, and
+		// the merge below keeps that type, so the questions can't go there.
+		$graph[] = array(
+			'@type'      => 'FAQPage',
+			'@id'        => cmc_schema_id( 'faq', $page_url ),
+			'url'        => $page_url,
+			'isPartOf'   => array( '@id' => cmc_schema_id( 'webpage', $page_url ) ),
+			'inLanguage' => get_bloginfo( 'language' ),
+			'mainEntity' => cmc_schema_faq_questions( cmc_home_faqs() ),
+		);
 		return $graph;
 	}
 

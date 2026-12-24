@@ -28,6 +28,15 @@ function wp_strip_all_tags( $s ) { return trim( strip_tags( $s ) ); }
 function get_queried_object_id() { return 1; }
 function get_the_modified_date( $format = '' ) { return 'December 24, 2026'; }
 function get_the_date( $format = '' ) { return 'October 4, 2026'; }
+function is_front_page() { return true; }
+function cmc_is_indexable_request() { return true; }
+function cmc_is_embed_request() { return false; }
+function get_option( $name ) { return 0; }
+function get_theme_mod() { return 0; }
+function get_site_icon_url() { return ''; }
+function has_site_icon() { return false; }
+function get_bloginfo( $what ) { return 'language' === $what ? 'en-US' : 'CalcMyCard'; }
+function wp_get_document_title() { return 'Home'; }
 function get_post_field( $field, $id ) { return 'home'; }
 
 function get_header() {
@@ -35,7 +44,13 @@ function get_header() {
 	echo '<link rel="stylesheet" href="' . CMC_THEME_URI . '/style.css"></head><body><main id="cmc-main">';
 }
 function get_footer() {
-	echo '</main><script type="application/json" id="faq-schema">' . json_encode( cmc_schema_faq_questions( cmc_home_faqs() ) ) . '</script>';
+	// The homepage nodes Rank Math prints on the live site.
+	$rank_math = array(
+		'publisher' => array( '@type' => 'Organization', '@id' => home_url( '/#organization' ) ),
+		'WebSite'   => array( '@type' => 'WebSite', '@id' => home_url( '/#website' ) ),
+		'WebPage'   => array( '@type' => 'CollectionPage', '@id' => home_url( '/#webpage' ) ),
+	);
+	echo '</main><script type="application/json" id="page-schema">' . json_encode( array_values( cmc_merge_into_rank_math_graph( $rank_math ) ) ) . '</script>';
 	foreach ( array( 'finance-math', 'ui-helper', 'home-mini-calc' ) as $js ) {
 		echo '<script src="' . CMC_THEME_URI . '/assets/js/' . $js . '.js"></script>';
 	}

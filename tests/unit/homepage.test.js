@@ -33,11 +33,14 @@ test( 'homepage: FAQPage schema holds the six visible questions, none from the I
 	const faq = main.match( /<section class="cmc-faq"[\s\S]*?<\/section>/ )[0];
 	const strip = ( s ) => s.replace( /<[^>]+>/g, '' ).replace( /&#0?39;/g, "'" ).trim();
 	const visible = [ ...faq.matchAll( /<h3>(.*?)<\/h3><p>(.*?)<\/p>/g ) ].map( ( m ) => [ strip( m[1] ), strip( m[2] ) ] );
-	const schema = JSON.parse( html.match( /id="faq-schema">(.*?)<\/script>/ )[1] );
+	// The graph after merging into Rank Math's: one page node, one FAQPage.
+	const graph = JSON.parse( html.match( /id="page-schema">(.*?)<\/script>/ )[1] );
+	assert.deepEqual( graph.map( ( n ) => n['@type'] ), [ 'Organization', 'WebSite', 'CollectionPage', 'FAQPage' ] );
+	assert.equal( graph[2].mainEntity, undefined );
+	const schema = graph[3].mainEntity;
 	assert.equal( visible.length, 6 );
 	assert.deepEqual( schema.map( ( q ) => [ q.name, q.acceptedAnswer.text ] ), visible );
 	assert.ok( ! /&[a-z]+;/.test( JSON.stringify( schema ) ), 'no HTML entities in schema text' );
-	assert.match( read( 'inc/schema.php' ), /'mainEntity'\] = cmc_schema_faq_questions\( cmc_home_faqs\(\) \)/ );
 	const data = read( 'inc/data-calculators.php' );
 	const tool = data.slice( 0, data.indexOf( "'credit-card-payoff-calculator' => array(" ) );
 	for ( const [ q ] of visible ) {
