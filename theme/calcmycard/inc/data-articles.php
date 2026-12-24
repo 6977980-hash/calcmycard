@@ -130,7 +130,7 @@ function cmc_articles() {
 			'slug'             => 'credit-card-interest-calculator-excel-template',
 			'title'            => 'Credit Card Interest Formula in Excel or Google Sheets',
 			'seo_title'        => 'Credit Card Interest Excel Template + Formulas (Free)',
-			'meta_description' => 'The Excel formula for calculating credit card interest, why most people get it wrong, and when a free online calculator is simply faster.',
+			'meta_description' => 'Free credit card interest Excel template, plus the formulas to copy: monthly interest, daily rate, months to pay off, total interest and required payment.',
 			'target_keyword'   => 'credit card interest formula excel',
 			'sources'          => array( 'cfpb-grace' ),
 			'related_calculators' => array( 'credit-card-interest-calculator', 'daily-periodic-rate-calculator' ),

@@ -4,7 +4,7 @@ Theme URI: https://calcmycard.com
 Author: Ali Ahmad
 Author URI: https://calcmycard.com/about/
 Description: A fast, lightweight, SEO/AEO-optimized WordPress theme purpose-built for a credit card calculator authority site. Built for Core Web Vitals, schema markup, and AdSense-ready layout.
-Version: 1.0.44
+Version: 1.0.45
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 6.6
@@ -99,6 +99,10 @@ body {
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--cmc-brand); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Links inside running text are underlined, so color isn't the only cue
+   (WCAG 1.4.1). Buttons, cards and menus already look like links. */
+.cmc-main-col :is(p, li, td, dd, figcaption) a:not(.cmc-btn),
+.cmc-content-narrow :is(p, li, td, dd, figcaption) a:not(.cmc-btn) { text-decoration: underline; text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--cmc-accent); outline-offset: 2px; }
 h1, h2, h3, h4 { line-height: 1.22; font-weight: 700; color: var(--cmc-text); margin: 1.6em 0 0.6em; letter-spacing: -0.01em; text-wrap: balance; }
 h1 { font-size: 2.3rem; margin-top: 0; font-weight: 800; letter-spacing: -0.02em; }
@@ -264,6 +268,8 @@ code { background: var(--cmc-bg-alt); padding: 0.1em 0.4em; border-radius: 4px; 
 /* Answer box (AEO/GEO: quotable, extractable direct answer) */
 .cmc-answer-box { background: var(--cmc-ink); color: #dfe4ef; border: 1px solid var(--cmc-ink); border-radius: 10px; padding: 18px 20px; margin: 18px 0; }
 .cmc-answer-box p { margin: 0; }
+/* The box is dark: the default light code background hid the text. */
+.cmc-answer-box code { background: rgba(255, 255, 255, 0.14); color: #fff; }
 .cmc-answer-box a { color: var(--cmc-cyan); font-weight: 700; }
 .cmc-answer-box strong, .cmc-answer-box b, .cmc-answer-box h2, .cmc-answer-box h3, .cmc-answer-box h4 { color: #fff; }
 .cmc-answer-box .cmc-answer-label { font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cmc-amber); display: block; margin-bottom: 6px; font-family: var(--cmc-mono); }
@@ -379,6 +385,9 @@ main li a, .cmc-related-card a, .cmc-hub-card a, .cmc-author-box h3 a { padding-
 .cmc-schedule .cmc-table-wrap { max-height: 420px; overflow: auto; }
 .cmc-share-bar { margin: 16px 0 0; padding-top: 12px; border-top: 1px dashed var(--cmc-border); font-size: 0.85rem; }
 .cmc-share-msg { color: var(--cmc-text-muted); margin-left: 8px; }
+.cmc-figure { margin: 1.2em 0; }
+.cmc-figure img { border: 1px solid var(--cmc-border); border-radius: 10px; }
+.cmc-figure figcaption { font-size: 0.84rem; color: var(--cmc-text-muted); padding-top: 6px; }
 .cmc-rate-chart { margin: 0 0 12px; padding: 12px; background: var(--cmc-surface); border: 1px solid var(--cmc-border); border-radius: 10px; }
 
 /* --------------------------------------------------------------------------

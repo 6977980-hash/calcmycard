@@ -107,3 +107,29 @@ test( 'A25-017: stand-alone links are at least 24px tall', async () => {
 		assert.deepEqual( small, [], 'links under 24px at ' + viewport.width + 'px (see "Link target size" in style.css)' );
 	}
 } );
+
+// N5 (WCAG 1.4.1, 2.1.1): links in running text are underlined, buttons are
+// not, and tables that scroll get a tab stop while tables that fit don't.
+test( 'N5: text links are underlined and scrolling tables take keyboard focus', async () => {
+	const guide = fs.readFileSync( path.join( THEME, 'content/articles/credit-card-interest-calculator-excel-template.html' ), 'utf8' );
+	const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="' + href( path.join( THEME, 'style.css' ) ) + '"></head><body>' +
+		'<main id="cmc-main"><div class="cmc-container cmc-layout"><div class="cmc-main-col"><div class="cmc-calculator" id="calc"></div><div class="cmc-content-narrow">' + guide +
+		'<div class="cmc-example-wrap" id="small"><table style="min-width:0"><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table></div></div></div></div></main>' +
+		'<script src="' + href( path.join( JS, 'main.js' ) ) + '"></script></body></html>';
+	const p = path.join( dir, 'links.html' );
+	fs.writeFileSync( p, html );
+	const page = await browser.newPage( { viewport: VIEWPORTS.phone } );
+	await page.goto( href( p ) );
+	const line = ( sel ) => page.$$eval( sel, ( els ) => [ ...new Set( els.map( ( a ) => getComputedStyle( a ).textDecorationLine ) ) ] );
+	assert.deepEqual( await line( 'p a:not(.cmc-btn)' ), [ 'underline' ] );
+	assert.deepEqual( await line( 'a.cmc-btn' ), [ 'none' ] );
+	const wide = page.locator( '.cmc-example-wrap' ).first();
+	assert.equal( await wide.getAttribute( 'tabindex' ), '0' );
+	assert.match( await wide.getAttribute( 'aria-label' ), /Formula/ );
+	assert.equal( await page.locator( '#small' ).getAttribute( 'tabindex' ), null );
+	// A schedule a calculator draws later is picked up too.
+	await page.evaluate( () => { document.getElementById( 'calc' ).innerHTML = '<div class="cmc-table-wrap"><table><thead><tr><th>Month</th></tr></thead><tbody>' + '<tr><td>1</td></tr>'.repeat( 60 ) + '</tbody></table></div>'; } );
+	await page.waitForSelector( '.cmc-table-wrap[tabindex="0"]' );
+	assert.ok( await page.evaluate( () => document.documentElement.scrollWidth <= innerWidth ), 'the guide fits a phone' );
+	await page.close();
+} );

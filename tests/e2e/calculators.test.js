@@ -242,6 +242,10 @@ test( 'A25-013: interest charge checker needs whole days from 1 to 366', async (
 		assert.equal( await shown( page, '.cmc-calc-error' ), true, 'days=' + value );
 		assert.equal( await shown( page, '#results' ), false, 'days=' + value );
 	}
+	// M7: a small gap is "close to the estimate", never a verdict that the bill is right.
+	await page.reload();
+	const answer = await text( page, '#answer' );
+	assert.ok( answer.includes( 'Close to the estimate' ) && answer.includes( 'not proof' ), answer );
 	await page.close();
 } );
 
@@ -256,6 +260,28 @@ test( 'A25-009: principal part of a payment never exceeds the balance', async ()
 	const page = await open( 'interest', 'balance=100&apr=24.99&payment=150' );
 	assert.equal( await text( page, '#stat-interest-portion' ), '$2.08' );
 	assert.equal( await text( page, '#stat-principal-portion' ), '$100.00' );
+	await page.close();
+} );
+
+test( 'M9: payoff CSV and schedule rows add up to the payment', async () => {
+	const page = await open( 'payoff' );
+	await page.evaluate( () => {
+		URL.createObjectURL = ( blob ) => { window.__blob = blob; return '#'; };
+	} );
+	const cents = ( v ) => Math.round( Number( v.replace( /[$,]/g, '' ) ) * 100 );
+	for ( const [ balance, apr, payment, charges ] of [ [ 5000, 24.99, 150, 0 ], [ 5000, 22.99, 175, 0 ], [ 3333.33, 19.99, 120, 0 ], [ 5000, 22.99, 175, 50 ] ] ) {
+		for ( const [ id, v ] of Object.entries( { balance, apr, payment, charges } ) ) {
+			await set( page, id, v );
+		}
+		await page.click( '#table-actions [data-act=csv]' );
+		const csv = ( await page.evaluate( () => window.__blob.text() ) ).split( '\r\n' ).slice( 1 ).map( ( l ) => l.split( ',' ) );
+		const shownRows = await page.$$eval( '#schedule-wrap tbody tr', ( trs ) => trs.map( ( tr ) => [ ...tr.cells ].map( ( c ) => c.textContent ) ) );
+		assert.equal( csv.length, shownRows.length );
+		for ( const row of [ ...csv, ...shownRows ] ) {
+			const [ paid, interest, principal ] = row.slice( charges ? 2 : 1 ).map( cents );
+			assert.equal( paid, interest + principal, row.join( ' ' ) );
+		}
+	}
 	await page.close();
 } );
 
