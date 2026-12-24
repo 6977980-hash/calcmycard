@@ -5,6 +5,7 @@
  *   Every page ....... Organization (#organization) + WebSite (#website)
  *   Calculator pages . WebPage + FAQPage (#webpage), WebApplication
  *                      (#calculator), BreadcrumbList (#breadcrumb)
+ *   Homepage ......... WebPage + FAQPage (#webpage)
  *   Guide pages ...... WebPage (#webpage), Article (#article),
  *                      BreadcrumbList (#breadcrumb)
  *   Other pages ...... WebPage (#webpage), BreadcrumbList (#breadcrumb)
@@ -365,6 +366,9 @@ function cmc_build_schema_graph( $minimal = false ) {
 			$page['datePublished'] = get_the_date( 'c', $post_id );
 			$page['dateModified']  = get_the_modified_date( 'c', $post_id );
 		}
+		// Same FAQ list as the visible one in front-page.php.
+		$page['@type']      = array( 'WebPage', 'FAQPage' );
+		$page['mainEntity'] = cmc_schema_faq_questions( cmc_home_faqs() );
 		$graph[] = $page;
 		return $graph;
 	}
