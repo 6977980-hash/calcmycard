@@ -18,9 +18,9 @@ test( 'A25-002: grace period pages cite Regulation Z 1026.54', () => {
 	assert.ok( ! article( 'credit-card-grace-period-explained' ).includes( 'already partly paid off' ) );
 } );
 
-test( 'A25-012: late fee guide gives the exact 2026 safe harbor', () => {
+test( 'A25-012: late fee guide gives the exact 2026 and 2027 safe harbor', () => {
 	const body = article( 'credit-card-late-fees-explained' );
-	assert.ok( body.includes( '$30' ) && body.includes( '$41' ) && body.includes( '2026' ) );
+	assert.ok( body.includes( '$30' ) && body.includes( '$41' ) && body.includes( '2026 and 2027' ) );
 	assert.ok( ! /roughly \$(30|41)|\$30 to \$32/.test( body ), 'no rough ranges' );
 } );
 

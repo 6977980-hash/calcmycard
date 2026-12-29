@@ -543,6 +543,12 @@ function cmc_sources() {
 			'url'       => 'https://www.federalregister.gov/documents/2021/11/02/2021-23478/truth-in-lending-regulation-z-annual-threshold-adjustments-credit-cards-hoepa-and-qualified',
 			'checked'   => '2026-10-25',
 		),
+		'fr-thresholds-2027' => array(
+			'title'     => 'Regulation Z annual threshold adjustments for 2027 (91 FR 80837)',
+			'publisher' => 'Federal Register (Consumer Financial Protection Bureau)',
+			'url'       => 'https://www.federalregister.gov/documents/2026/12/10/2026-25165/truth-in-lending-regulation-z-annual-threshold-adjustments-credit-cards-hoepa-and-qualified',
+			'checked'   => '2026-12-29',
+		),
 		'cfpb-penalty-fees' => array(
 			'title'     => 'Credit Card Penalty Fees final rule (2024; vacated by a federal court on April 15, 2025)',
 			'publisher' => 'Consumer Financial Protection Bureau',
