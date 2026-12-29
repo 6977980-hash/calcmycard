@@ -195,7 +195,7 @@ function cmc_articles() {
 			'meta_description' => 'How much a credit card late fee can be under federal rules, what happened to the $8 cap, when a payment counts as late, and what 30 and 60 days late cost.',
 			'card_description' => 'The federal limits on late fees, what happened to the $8 cap, and what a payment 30 or 60 days late can cost.',
 			'target_keyword'   => 'credit card late fee',
-			'sources'          => array( 'regz-1026-52', 'fr-safe-harbor-2022', 'cfpb-penalty-fees', 'regz-1026-5', 'regz-1026-10', 'regz-1026-55', 'cfpb-deferred' ),
+			'sources'          => array( 'regz-1026-52', 'fr-safe-harbor-2022', 'fr-thresholds-2027', 'cfpb-penalty-fees', 'regz-1026-5', 'regz-1026-10', 'regz-1026-55', 'cfpb-deferred' ),
 			'related_calculators' => array( 'credit-card-apr-calculator', 'minimum-payment-calculator', 'deferred-interest-calculator' ),
 		),
 
