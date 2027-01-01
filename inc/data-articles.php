@@ -89,7 +89,7 @@ function cmc_articles() {
 		'what-is-a-good-credit-card-interest-rate' => array(
 			'slug'             => 'what-is-a-good-credit-card-interest-rate',
 			'title'            => 'What Is a Good Credit Card Interest Rate?',
-			'seo_title'        => 'What Is a Good Credit Card Interest Rate in 2026?',
+			'seo_title'        => 'What Is a Good Credit Card Interest Rate in 2027?',
 			'meta_description' => 'How to tell whether your credit card\'s interest rate is good, average, or high — and what actually determines the rate you\'re offered.',
 			'target_keyword'   => 'what is a good credit card interest rate',
 			'sources'          => array( 'fed-g19' ),
@@ -191,7 +191,7 @@ function cmc_articles() {
 			'slug'             => 'credit-card-late-fees-explained',
 			'title'            => 'Credit Card Late Fees, Explained: Limits, Costs and How to Avoid Them',
 			'breadcrumb'       => 'Credit Card Late Fees',
-			'seo_title'        => 'Credit Card Late Fees: How Much They Cost (2026 Rules)',
+			'seo_title'        => 'Credit Card Late Fees: How Much They Cost (2027 Rules)',
 			'meta_description' => 'How much a credit card late fee can be under federal rules, what happened to the $8 cap, when a payment counts as late, and what 30 and 60 days late cost.',
 			'card_description' => 'The federal limits on late fees, what happened to the $8 cap, and what a payment 30 or 60 days late can cost.',
 			'target_keyword'   => 'credit card late fee',
